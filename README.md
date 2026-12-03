@@ -124,6 +124,10 @@ Para o ícone entrar no `.exe`, o arquivo `snow.ico` precisa estar na raiz do re
 | `installer.iss` | Script do instalador |
 | `.github/workflows/build.yml` | Compilação e publicação automáticas |
 
+## Interface
+
+A interface usa controles nativos do Windows (Walk), com identidade visual SnowDownloader, paleta violeta/azul, espaçamento ampliado e estados de download mais legíveis.
+
 ## Compilar localmente (opcional)
 
 ```
