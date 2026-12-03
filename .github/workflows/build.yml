@@ -63,12 +63,16 @@ jobs:
           & $iscc "/DAppVersion=$env:SHORT_SHA" installer.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Compilar Native Messaging Bridge
+        run: go build -ldflags "-s -w" -o SnowDownloaderBridge.exe ./cmd/nativehost
+
       - name: Guardar os arquivos (aba Artifacts)
         uses: actions/upload-artifact@v4
         with:
           name: SnowDownloader
           path: |
             SnowDownloader.exe
+            SnowDownloaderBridge.exe
             SnowDownloader-Setup.exe
 
       - name: Publicar na release "latest" (link fixo)
