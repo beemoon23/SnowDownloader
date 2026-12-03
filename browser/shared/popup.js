@@ -3,8 +3,11 @@ const $ = (id) => document.getElementById(id);
 const urlInput = $("video-url");
 const downloadButton = $("download");
 const detectButton = $("detect");
+const updateButton = $("update");
 const feedback = $("feedback");
 let candidates = [];
+
+$("version").textContent = "v" + (api.runtime.getManifest?.().version || "—");
 
 function setFeedback(message) {
   feedback.textContent = message || "";
@@ -27,7 +30,7 @@ function renderCandidates(items) {
   candidates = items || [];
   const root = $("candidates");
   root.replaceChildren();
-  candidates.forEach((item, index) => {
+  candidates.forEach((item) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "candidate";
@@ -79,6 +82,43 @@ downloadButton.addEventListener("click", async () => {
     setFeedback(error?.message || "Não foi possível iniciar o download.");
   } finally {
     updateDownloadState();
+  }
+});
+
+updateButton.addEventListener("click", async () => {
+  updateButton.disabled = true;
+  setFeedback("Consultando o mecanismo de atualização do navegador…");
+  try {
+    const requestUpdateCheck = api.runtime.requestUpdateCheck;
+    if (typeof requestUpdateCheck !== "function") {
+      setFeedback("O Firefox verifica atualizações automaticamente pela loja. Quando a extensão estiver publicada na AMO, as novas versões serão instaladas pelo próprio Firefox. Extensões temporárias não recebem atualização automática.");
+      return;
+    }
+
+    const result = await new Promise((resolve, reject) => {
+      requestUpdateCheck((status, details) => {
+        const lastError = api.runtime.lastError;
+        if (lastError) {
+          reject(new Error(lastError.message));
+          return;
+        }
+        resolve({ status, version: details?.version });
+      });
+    });
+
+    if (result.status === "update_available") {
+      setFeedback("Atualização " + (result.version || "nova") + " encontrada. O Chrome fará a instalação pelo próprio navegador.");
+    } else if (result.status === "no_update") {
+      setFeedback("Você já está usando a versão mais recente disponível.");
+    } else if (result.status === "throttled") {
+      setFeedback("O Chrome limitou novas verificações por enquanto. Ele continuará verificando atualizações automaticamente.");
+    } else {
+      setFeedback("O navegador não informou um resultado de atualização.");
+    }
+  } catch (error) {
+    setFeedback("Não foi possível consultar atualizações: " + (error?.message || "erro desconhecido") + ". Se a extensão foi carregada manualmente, instale pela loja para receber atualizações automáticas.");
+  } finally {
+    updateButton.disabled = false;
   }
 });
 
