@@ -47,7 +47,7 @@ function renderCandidates(items) {
   });
 }
 
-urlInput.addEventListener("input", updateDownloadState);
+urlInput.addEventListener("input", () => {\n  updateDownloadState();\n  const provider = globalThis.SnowProviders?.classify(urlInput.value);\n  setFeedback(provider ? provider.message : "");\n});
 
 detectButton.addEventListener("click", async () => {
   detectButton.disabled = true;
