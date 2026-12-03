@@ -8,7 +8,7 @@
 </head>
 <body>
   <main>
-    <header><b>❄</b><div><strong>SnowDownloader</strong><small>Browser Downloader</small></div></header>
+    <header><b>❄</b><div><strong>SnowDownloader</strong><small>Browser Downloader <span id="version"></span></small></div></header>
     <section>
       <label for="video-url">LINK DO VÍDEO OU ARQUIVO</label>
       <input id="video-url" type="url" placeholder="Cole aqui o link…" autocomplete="url" spellcheck="false">
@@ -17,6 +17,10 @@
       <div id="candidates" aria-live="polite"></div>
     </section>
     <button id="download" disabled>Baixar agora</button>
+    <section class="updates">
+      <div><strong>Atualizações</strong><small>Versão e atualizações do navegador</small></div>
+      <button id="update" class="secondary" type="button">Verificar atualizações</button>
+    </section>
     <p id="feedback" role="status" aria-live="polite"></p>
     <footer>Downloads executados pelo próprio navegador. Não precisa do SnowDownloader Desktop.</footer>
   </main>
