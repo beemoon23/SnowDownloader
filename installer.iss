@@ -32,6 +32,7 @@ Name: "desktopicon"; Description: "Criar um atalho na Área de Trabalho"; Flags:
 
 [Files]
 Source: "SnowDownloader.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "SnowDownloaderBridge.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\SnowDownloader.exe"
