@@ -1,4 +1,4 @@
-const api = globalThis.browser ?? globalThis.chrome;
+importScripts("providers.js");\nconst api = globalThis.browser ?? globalThis.chrome;
 const MEDIA_EXTENSIONS = new Set(["3gp","aac","avi","flac","m4a","m4v","mkv","mov","mp3","mp4","mpeg","mpg","oga","ogg","ogv","opus","wav","webm"]);
 const MEDIA_MIME = /^(video|audio)\//i;
 
@@ -31,7 +31,7 @@ async function scanActivePage() {
   if (!tab?.id || !/^https?:\/\//i.test(tab.url || "")) {
     throw new Error("Abra primeiro uma página com vídeo.");
   }
-  const results = await api.scripting.executeScript({
+  const provider = globalThis.SnowProviders.classify(tab.url);\n  const results = await api.scripting.executeScript({
     target: { tabId: tab.id },
     func: () => {
       const found = new Map();
@@ -58,7 +58,7 @@ async function scanActivePage() {
   });
   const candidates = results?.[0]?.result || [];
   const unsupported = candidates.length === 0 && await pageHasStreaming(tab.id);
-  return { candidates, unsupported };
+  return { candidates, unsupported, provider };
 }
 
 async function pageHasStreaming(tabId) {
@@ -84,7 +84,7 @@ async function verifyMedia(url) {
       throw new Error("Este link usa streaming HLS/DASH. A extensão ainda não monta esses fluxos em um arquivo.");
     }
     if (response.ok && type && !/octet-stream/i.test(type)) {
-      throw new Error("O endereço não parece ser um vídeo ou áudio direto (" + type + ").");
+      throw new Error("Este endereço parece ser uma página ou documento (" + type + "), não um arquivo de mídia direto. Cole a URL do arquivo de vídeo/áudio.");
     }
     if (response.status === 403 || response.status === 405) {
       throw new Error("O servidor bloqueou a verificação do link. Tente um endereço direto terminado em .mp4, .webm ou outro formato de mídia.");
