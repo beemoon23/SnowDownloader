@@ -2,7 +2,7 @@
 
 Extensão independente para Firefox e Chrome. Não usa Native Messaging, não exige o SnowDownloader Desktop e executa downloads pelo gerenciador nativo do navegador.
 
-## Recursos desta versão
+## Recursos da versão 0.3.0\n- Reconhecimento de links de páginas do YouTube, Vimeo, TikTok, Instagram e Facebook, com orientação específica em vez de erro genérico.\n- Diferenciação mais clara entre páginas HTML e arquivos de mídia diretos.\n\n## Recursos anteriores
 - Campo para colar um link direto de vídeo ou áudio.
 - Validação básica do tipo de mídia antes de iniciar o download.
 - Detecção de elementos HTML5 `video` e `audio`, fontes `source` e recursos de mídia expostos na página.
