@@ -1,45 +1,41 @@
 # SnowDownloader Browser Companion
 
-Extensão híbrida para Firefox e Chrome. Nesta fase, o objetivo é testar a extensão sem instalar o aplicativo ou o Native Messaging Host. Downloads diretos compatíveis funcionam apenas com o navegador; a ação de enviar ao desktop aparece desativada quando o host não está instalado.
+Extensão independente para Firefox e Chrome. Não usa Native Messaging, não exige o SnowDownloader Desktop e executa downloads pelo gerenciador nativo do navegador.
 
-## Gerar pacotes no macOS ou Linux
-Abra o Terminal na raiz do repositório e execute:
-
-```bash
-bash browser/build.sh
-```
-
-Isso cria os diretórios e arquivos ZIP em `browser/dist`.
+## Recursos desta versão
+- Campo para colar um link direto de vídeo ou áudio.
+- Validação básica do tipo de mídia antes de iniciar o download.
+- Detecção de elementos HTML5 `video` e `audio`, fontes `source` e recursos de mídia expostos na página.
+- Downloads por `downloads.download` do navegador.
+- Mesma interface e lógica para Firefox e Chrome.
 
 ## Instalar para teste no macOS
+Baixe o artefato **SnowDownloader-Extensions** no GitHub Actions e extraia o arquivo baixado. Depois extraia o ZIP do navegador desejado.
 
 ### Chrome
 1. Abra `chrome://extensions`.
 2. Ative **Modo do desenvolvedor**.
 3. Clique em **Carregar sem compactação**.
-4. Selecione `browser/dist/chrome`.
+4. Selecione a pasta extraída que contém `manifest.json`.
 
 ### Firefox
 1. Abra `about:debugging#/runtime/this-firefox`.
 2. Clique em **Carregar extensão temporária…**.
-3. Selecione `browser/dist/firefox/manifest.json`.
+3. Selecione o `manifest.json` da pasta extraída.
 
-No Firefox, a extensão temporária pode ser removida ao fechar o navegador; carregue-a novamente para continuar testando. No Chrome, a extensão descompactada permanece instalada no perfil, embora possa precisar ser recarregada após alterações.
+## Uso
+1. Abra a extensão.
+2. Cole um link direto de vídeo/áudio (por exemplo, MP4, WebM, MP3 ou M4A) e clique em **Baixar agora**; ou
+3. Abra uma página com um player HTML5, clique em **Detectar vídeo nesta página**, selecione a fonte encontrada e baixe.
 
-## O que testar sem o desktop
-- Abrir uma URL direta de arquivo com extensão reconhecida (por exemplo, PDF, ZIP, MP4 ou MP3) e verificar se o botão de download fica disponível.
-- Iniciar o download e confirmar o comportamento do diálogo/local de salvamento do navegador.
-- Abrir páginas comuns e verificar se o botão de download direto fica desativado.
-- Confirmar que o botão de encaminhamento ao Desktop aparece desativado com a indicação de que o host não está conectado.
+## Limitações honestas
+A extensão baixa mídias diretas que o navegador consegue acessar. Ela ainda não converte playlists HLS/DASH (`.m3u8`/`.mpd`) em arquivos, não extrai streams proprietários de plataformas como YouTube, não contorna DRM e não garante mídias que dependam de tokens privados, cookies especiais ou APIs internas do site. Links `blob:` também não podem ser baixados diretamente pelo processo em segundo plano. Essas capacidades exigem extratores e tratamento de streaming específicos, que serão implementados separadamente sem tornar a extensão dependente do Desktop.
 
-## Integração desktop (fase posterior)
-No Windows, o build gera `SnowDownloaderBridge.exe`. O manifesto Native Messaging deve apontar para ele, não para o SnowDownloader.exe. O bridge valida mensagens `enqueue` e URLs HTTP/HTTPS e inicia o `SnowDownloader.exe` que estiver na mesma pasta com `--enqueue-url <url>`.
+## Gerar pacotes
+No macOS ou Linux, a partir da raiz do repositório:
 
-O registro do host usa `allowed_origins` para Chrome e `allowed_extensions` para Firefox. Para configurar no Windows, obtenha o ID da extensão Chrome em `chrome://extensions` e execute:
-
-```powershell
-.\browser\install-native-host.ps1 -BridgePath "C:\caminho\SnowDownloaderBridge.exe" -ChromeExtensionId "SEU_ID_DE_32_CARACTERES"
+```bash
+bash browser/build.sh
 ```
 
-## Limitações desta fase
-O download direto reconhece extensões explícitas no caminho da URL; não detecta streams embutidos, não acessa conteúdo protegido por DRM e não garante compatibilidade com páginas que exigem autenticação/cookies. A detecção avançada e a fila integrada serão evoluções futuras.
+No Windows, execute `browser/build.ps1` no PowerShell.
