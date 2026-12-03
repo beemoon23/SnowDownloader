@@ -3,6 +3,8 @@ name: Build SnowDownloader
 # A cada commit na main: compila, gera o instalador e publica tudo na release
 # "latest" (link fixo para baixar, e é dela que o próprio app se atualiza).
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
