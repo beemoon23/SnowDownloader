@@ -5,6 +5,8 @@ name: Build SnowDownloader
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -43,6 +45,34 @@ jobs:
             rsrc -manifest app.manifest -o rsrc.syso
           }
 
+      - name: Validar extensões Firefox e Chrome
+        shell: pwsh
+        run: |
+          node --check browser/shared/background.js
+          node --check browser/shared/providers.js
+          node --check browser/shared/popup.js
+          Get-Content browser/manifests/chrome.json -Raw | ConvertFrom-Json | Out-Null
+          Get-Content browser/manifests/firefox.json -Raw | ConvertFrom-Json | Out-Null
+          ./browser/build.ps1
+          if (-not (Test-Path browser/dist/chrome/manifest.json)) { throw "Pacote Chrome não foi gerado." }
+          if (-not (Test-Path browser/dist/firefox/manifest.json)) { throw "Pacote Firefox não foi gerado." }
+
+      - name: Empacotar extensões para instalação
+        shell: pwsh
+        run: |
+          Compress-Archive -Path browser/dist/chrome/* -DestinationPath SnowDownloader-Chrome.zip -Force
+          Compress-Archive -Path browser/dist/firefox/* -DestinationPath SnowDownloader-Firefox.zip -Force
+
+      - name: Publicar pacotes das extensões (download direto)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SnowDownloader-Extensions
+          path: |
+            SnowDownloader-Chrome.zip
+            SnowDownloader-Firefox.zip
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Checar o código
         run: go vet ./...
 
@@ -61,12 +91,16 @@ jobs:
           & $iscc "/DAppVersion=$env:SHORT_SHA" installer.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Compilar Native Messaging Bridge
+        run: go build -ldflags "-s -w" -o SnowDownloaderBridge.exe ./cmd/nativehost
+
       - name: Guardar os arquivos (aba Artifacts)
         uses: actions/upload-artifact@v4
         with:
           name: SnowDownloader
           path: |
             SnowDownloader.exe
+            SnowDownloaderBridge.exe
             SnowDownloader-Setup.exe
 
       - name: Publicar na release "latest" (link fixo)
@@ -76,7 +110,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
-          files="SnowDownloader.exe"
+          files="SnowDownloader.exe SnowDownloaderBridge.exe"
           if [ -f SnowDownloader-Setup.exe ]; then
             files="$files SnowDownloader-Setup.exe"
           fi

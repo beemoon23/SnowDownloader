@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SnowDownloader</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <header><b>❄</b><div><strong>SnowDownloader</strong><small>Browser Downloader <span id="version"></span></small></div></header>
+    <section>
+      <label for="video-url">LINK DO VÍDEO OU ARQUIVO</label>
+      <input id="video-url" type="url" placeholder="Cole aqui o link…" autocomplete="url" spellcheck="false">
+      <p class="hint">Aceita links diretos de vídeo e áudio. Você também pode detectar uma mídia aberta na aba atual.</p>
+      <button id="detect" class="secondary" type="button">Detectar vídeo nesta página</button>
+      <div id="candidates" aria-live="polite"></div>
+    </section>
+    <button id="download" disabled>Baixar agora</button>
+    <section class="updates">
+      <div><strong>Atualizações</strong><small>Versão e atualizações do navegador</small></div>
+      <button id="update" class="secondary" type="button">Verificar atualizações</button>
+    </section>
+    <p id="feedback" role="status" aria-live="polite"></p>
+    <footer>Downloads executados pelo próprio navegador. Não precisa do SnowDownloader Desktop.</footer>
+  </main>
+  <script src="providers.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

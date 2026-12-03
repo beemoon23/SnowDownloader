@@ -51,7 +51,10 @@ func init() {
 	runtime.LockOSThread()
 }
 
+var startupURL string
+
 func main() {
+	if len(os.Args) > 2 && os.Args[1] == "--enqueue-url" { startupURL = os.Args[2] }
 	// walk.InitApp() TEM que ser a primeira chamada da biblioteca de janela.
 	// É ela que registra a classe da janela principal; sem isso o Windows
 	// responde "CreateWindowEx" e a janela nunca abre.
@@ -862,6 +865,7 @@ func (a *SnowApp) run() error {
 	}()
 
 	// Nesta versão do walk o loop principal roda via walk.App().Run().
+	if startupURL != "" { urlEdit.SetText(startupURL); addURLs(false); startupURL = "" }
 	walk.App().Run()
 
 	// Tira o ícone da bandeja ao fechar (senão ele fica "fantasma").

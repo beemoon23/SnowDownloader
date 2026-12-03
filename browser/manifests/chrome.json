@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "SnowDownloader",
+  "version": "0.3.0",
+  "description": "Baixe vídeos e áudios diretamente pelo navegador, sem depender do aplicativo Desktop.",
+  "permissions": ["activeTab", "scripting", "downloads"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "SnowDownloader", "default_popup": "popup.html" }
+}
