@@ -56,6 +56,22 @@ jobs:
           if (-not (Test-Path browser/dist/chrome/manifest.json)) { throw "Pacote Chrome não foi gerado." }
           if (-not (Test-Path browser/dist/firefox/manifest.json)) { throw "Pacote Firefox não foi gerado." }
 
+      - name: Empacotar extensões para instalação
+        shell: pwsh
+        run: |
+          Compress-Archive -Path browser/dist/chrome/* -DestinationPath SnowDownloader-Chrome.zip -Force
+          Compress-Archive -Path browser/dist/firefox/* -DestinationPath SnowDownloader-Firefox.zip -Force
+
+      - name: Publicar pacotes das extensões (download direto)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SnowDownloader-Extensions
+          path: |
+            SnowDownloader-Chrome.zip
+            SnowDownloader-Firefox.zip
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Checar o código
         run: go vet ./...
 
