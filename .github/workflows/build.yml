@@ -45,6 +45,17 @@ jobs:
             rsrc -manifest app.manifest -o rsrc.syso
           }
 
+      - name: Validar extensões Firefox e Chrome
+        shell: pwsh
+        run: |
+          node --check browser/shared/background.js
+          node --check browser/shared/popup.js
+          Get-Content browser/manifests/chrome.json -Raw | ConvertFrom-Json | Out-Null
+          Get-Content browser/manifests/firefox.json -Raw | ConvertFrom-Json | Out-Null
+          ./browser/build.ps1
+          if (-not (Test-Path browser/dist/chrome/manifest.json)) { throw "Pacote Chrome não foi gerado." }
+          if (-not (Test-Path browser/dist/firefox/manifest.json)) { throw "Pacote Firefox não foi gerado." }
+
       - name: Checar o código
         run: go vet ./...
 
