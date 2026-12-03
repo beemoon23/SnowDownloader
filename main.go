@@ -54,10 +54,6 @@ func init() {
 var startupURL string
 
 func main() {
-	if len(os.Args) > 1 && os.Args[1] == "--native-host" {
-		if err := runNativeHost(); err != nil { os.Exit(1) }
-		return
-	}
 	if len(os.Args) > 2 && os.Args[1] == "--enqueue-url" { startupURL = os.Args[2] }
 	// walk.InitApp() TEM que ser a primeira chamada da biblioteca de janela.
 	// É ela que registra a classe da janela principal; sem isso o Windows
