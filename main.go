@@ -446,7 +446,7 @@ func (a *SnowApp) run() error {
 						Children: []Widget{
 							PushButton{
 								Text:      "📋  Colar e baixar",
-								MinSize:   Size{Width: 170, Height: 34},
+								MinSize:   Size{Width: 180, Height: 40},
 								OnClicked: pasteAndGo,
 							},
 							HSpacer{},
@@ -459,7 +459,7 @@ func (a *SnowApp) run() error {
 							},
 							PushButton{
 								Text:      "▶  Baixar",
-								MinSize:   Size{Width: 130, Height: 34},
+								MinSize:   Size{Width: 145, Height: 40},
 								OnClicked: addAndStart,
 							},
 						},
@@ -567,7 +567,7 @@ func (a *SnowApp) run() error {
 				MultiSelection:           true,
 				ColumnsOrderable:         false,
 				LastColumnStretched:      true,
-				CustomRowHeight:          28,
+				CustomRowHeight:          36,
 				Model:                    a.table,
 				StyleCell:                func(st *walk.CellStyle) { a.styleCell(a.table, st) },
 				OnItemActivated:          dl.openSelected, // duplo clique / Enter abre o vídeo
@@ -583,11 +583,11 @@ func (a *SnowApp) run() error {
 					Action{Text: "Remover da lista", OnTriggered: dl.removeSelected},
 				},
 				Columns: []TableViewColumn{
-					{Title: "Título / link", Width: 380},
-					{Title: "Status", Width: 220},
-					{Title: "Progresso", Width: 140},
-					{Title: "Velocidade", Width: 100},
-					{Title: "Restante", Width: 80},
+					{Title: "Título / link", Width: 430},
+					{Title: "Status", Width: 170},
+					{Title: "Progresso", Width: 150},
+					{Title: "Velocidade", Width: 115},
+					{Title: "Restante", Width: 95},
 				},
 			},
 			Composite{
@@ -661,7 +661,7 @@ func (a *SnowApp) run() error {
 								AssignTo:     &convCB,
 								Model:        convNames(),
 								CurrentIndex: clamp(s.ConvFormat, len(convFormats)),
-								MinSize:      Size{Width: 380},
+								MinSize:      Size{Width: 430},
 								OnCurrentIndexChanged: func() {
 									i := convCB.CurrentIndex()
 									if convHintTE != nil && i >= 0 && i < len(convFormats) {
@@ -672,7 +672,7 @@ func (a *SnowApp) run() error {
 							HSpacer{},
 							PushButton{
 								Text:      "📂  Adicionar arquivos…",
-								MinSize:   Size{Width: 210, Height: 34},
+								MinSize:   Size{Width: 220, Height: 40},
 								OnClicked: addConvDialog,
 							},
 						},
@@ -729,7 +729,7 @@ func (a *SnowApp) run() error {
 				MultiSelection:           true,
 				ColumnsOrderable:         false,
 				LastColumnStretched:      true,
-				CustomRowHeight:          28,
+				CustomRowHeight:          36,
 				Model:                    a.ctable,
 				StyleCell:                func(st *walk.CellStyle) { a.styleCell(a.ctable, st) },
 				OnItemActivated:          cv.openSelected, // duplo clique / Enter abre o arquivo convertido
@@ -744,11 +744,11 @@ func (a *SnowApp) run() error {
 					Action{Text: "Remover da lista", OnTriggered: cv.removeSelected},
 				},
 				Columns: []TableViewColumn{
-					{Title: "Arquivo", Width: 380},
-					{Title: "Status", Width: 220},
-					{Title: "Progresso", Width: 140},
-					{Title: "Velocidade", Width: 100},
-					{Title: "Restante", Width: 80},
+					{Title: "Arquivo", Width: 430},
+					{Title: "Status", Width: 170},
+					{Title: "Progresso", Width: 150},
+					{Title: "Velocidade", Width: 115},
+					{Title: "Restante", Width: 95},
 				},
 			},
 			Composite{
