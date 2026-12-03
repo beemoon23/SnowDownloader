@@ -47,7 +47,11 @@ function renderCandidates(items) {
   });
 }
 
-urlInput.addEventListener("input", () => {\n  updateDownloadState();\n  const provider = globalThis.SnowProviders?.classify(urlInput.value);\n  setFeedback(provider ? provider.message : "");\n});
+urlInput.addEventListener("input", () => {
+  updateDownloadState();
+  const provider = globalThis.SnowProviders?.classify(urlInput.value);
+  setFeedback(provider ? provider.message : "");
+});
 
 detectButton.addEventListener("click", async () => {
   detectButton.disabled = true;
@@ -57,7 +61,9 @@ detectButton.addEventListener("click", async () => {
     const result = await api.runtime.sendMessage({ type: "scan-page" });
     renderCandidates(result.candidates);
     if (!result.candidates.length) {
-      setFeedback(result.unsupported
+      setFeedback(result.provider
+        ? result.provider.message
+        : result.unsupported
         ? "A página usa streaming ou mídia protegida que a extensão ainda não consegue baixar diretamente."
         : "Nenhuma fonte de vídeo/áudio direta foi encontrada nesta página. Cole um link direto acima.");
     } else {
