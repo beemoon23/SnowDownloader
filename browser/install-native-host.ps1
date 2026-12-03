@@ -14,7 +14,7 @@ $manifest=@{
  allowed_origins=@("chrome-extension://$ChromeExtensionId/")
  allowed_extensions=@("snowdownloader@beemoon23.github.io")
 }|ConvertTo-Json -Depth 4
-[System.IO.File]::WriteAllText($manifestPath,$manifest,(New-Object System.Text.UTF8Encoding($false)))
+[System.IO.File]::WriteAllText($manifestPath,$manifest,[System.Text.UTF8Encoding]::new($false))
 $chromeKey="HKCU:\Software\Google\Chrome\NativeMessagingHosts\$name"
 New-Item -Force -Path $chromeKey|Out-Null
 Set-Item -Path $chromeKey -Value $manifestPath
