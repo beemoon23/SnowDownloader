@@ -82,7 +82,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
-          files="SnowDownloader.exe"
+          files="SnowDownloader.exe SnowDownloaderBridge.exe"
           if [ -f SnowDownloader-Setup.exe ]; then
             files="$files SnowDownloader-Setup.exe"
           fi
