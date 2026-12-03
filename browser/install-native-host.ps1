@@ -1,19 +1,20 @@
-param([Parameter(Mandatory=$true)][string]$AppPath,[Parameter(Mandatory=$true)][string]$ChromeExtensionId)
+param([Parameter(Mandatory=$true)][string]$BridgePath,[Parameter(Mandatory=$true)][string]$ChromeExtensionId)
 $ErrorActionPreference="Stop"
-if(!(Test-Path -LiteralPath $AppPath -PathType Leaf)){throw "SnowDownloader.exe não encontrado."}
+if(!(Test-Path -LiteralPath $BridgePath -PathType Leaf)){throw "SnowDownloaderBridge.exe não encontrado."}
 if($ChromeExtensionId -notmatch "^[a-p]{32}$"){throw "ID do Chrome inválido."}
 $name="com.snowdownloader.bridge"
 $dir=Join-Path $env:LOCALAPPDATA "SnowDownloader\browser"
 New-Item -ItemType Directory -Force -Path $dir|Out-Null
 $manifestPath=Join-Path $dir "native-host.json"
-@{
+$manifest=@{
  name=$name
  description="SnowDownloader Native Messaging Host"
- path=(Resolve-Path -LiteralPath $AppPath).Path
+ path=(Resolve-Path -LiteralPath $BridgePath).Path
  type="stdio"
  allowed_origins=@("chrome-extension://$ChromeExtensionId/")
  allowed_extensions=@("snowdownloader@beemoon23.github.io")
-}|ConvertTo-Json -Depth 4|Set-Content -LiteralPath $manifestPath -Encoding UTF8
+}|ConvertTo-Json -Depth 4
+[System.IO.File]::WriteAllText($manifestPath,$manifest,(New-Object System.Text.UTF8Encoding($false)))
 $chromeKey="HKCU:\Software\Google\Chrome\NativeMessagingHosts\$name"
 New-Item -Force -Path $chromeKey|Out-Null
 Set-Item -Path $chromeKey -Value $manifestPath
