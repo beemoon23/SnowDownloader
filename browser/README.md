@@ -7,7 +7,17 @@ Extensão independente para Firefox e Chrome. Não usa Native Messaging, não ex
 - Validação básica do tipo de mídia antes de iniciar o download.
 - Detecção de elementos HTML5 `video` e `audio`, fontes `source` e recursos de mídia expostos na página.
 - Downloads por `downloads.download` do navegador.
+- Exibição da versão instalada e atalho para verificar atualizações quando o navegador oferece essa API.
 - Mesma interface e lógica para Firefox e Chrome.
+
+## Atualizações
+O botão **Verificar atualizações** usa a API de verificação do Chrome quando disponível. No Firefox, a extensão informa que o próprio navegador gerencia as atualizações pela Mozilla Add-ons (AMO).
+
+Para receber atualizações sem baixar novos ZIPs manualmente, a extensão precisa ser publicada e instalada pelas lojas oficiais:
+- Chrome Web Store: https://chromewebstore.google.com/
+- Firefox Add-ons (AMO): https://addons.mozilla.org/
+
+Extensões carregadas manualmente (Chrome em modo de desenvolvedor ou Firefox temporário) não têm o fluxo normal de atualização automática das lojas. O botão não substitui a publicação nem consegue atualizar esses pacotes locais.
 
 ## Instalar para teste no macOS
 Baixe o artefato **SnowDownloader-Extensions** no GitHub Actions e extraia o arquivo baixado. Depois extraia o ZIP do navegador desejado.
