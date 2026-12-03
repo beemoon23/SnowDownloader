@@ -49,6 +49,7 @@ jobs:
         shell: pwsh
         run: |
           node --check browser/shared/background.js
+          node --check browser/shared/providers.js
           node --check browser/shared/popup.js
           Get-Content browser/manifests/chrome.json -Raw | ConvertFrom-Json | Out-Null
           Get-Content browser/manifests/firefox.json -Raw | ConvertFrom-Json | Out-Null
