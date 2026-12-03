@@ -1,57 +1,85 @@
 const api = globalThis.browser ?? globalThis.chrome;
 const $ = (id) => document.getElementById(id);
-const directButton = $("download");
-const desktopButton = $("desktop");
+const urlInput = $("video-url");
+const downloadButton = $("download");
+const detectButton = $("detect");
 const feedback = $("feedback");
+let candidates = [];
 
-function showError(error) {
-  feedback.textContent = error?.message || "Erro inesperado.";
+function setFeedback(message) {
+  feedback.textContent = message || "";
 }
 
-async function inspect() {
+function validHttpUrl(value) {
   try {
-    const info = await api.runtime.sendMessage({ type: "inspect" });
-    $("title").textContent = info.title || "Página sem título";
-    $("url").textContent = info.url || "Endereço indisponível";
-    $("state").textContent = info.direct
-      ? "Arquivo direto detectado"
-      : "Esta página precisa de análise pelo aplicativo";
-    directButton.disabled = !info.direct;
-    desktopButton.disabled = !info.desktopAvailable || !/^https?:\/\//i.test(info.url);
-    if (!info.desktopAvailable) {
-      $("desktop-hint").textContent = "Desktop não conectado neste computador";
+    const url = new URL(value.trim());
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function updateDownloadState() {
+  downloadButton.disabled = !validHttpUrl(urlInput.value);
+}
+
+function renderCandidates(items) {
+  candidates = items || [];
+  const root = $("candidates");
+  root.replaceChildren();
+  candidates.forEach((item, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "candidate";
+    button.textContent = item.label || item.url;
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => {
+      urlInput.value = item.url;
+      root.querySelectorAll("button").forEach((node) => node.setAttribute("aria-pressed", "false"));
+      button.setAttribute("aria-pressed", "true");
+      updateDownloadState();
+      setFeedback("Fonte selecionada. Clique em Baixar agora.");
+    });
+    root.append(button);
+  });
+}
+
+urlInput.addEventListener("input", updateDownloadState);
+
+detectButton.addEventListener("click", async () => {
+  detectButton.disabled = true;
+  setFeedback("Procurando vídeos e áudios nesta página…");
+  renderCandidates([]);
+  try {
+    const result = await api.runtime.sendMessage({ type: "scan-page" });
+    renderCandidates(result.candidates);
+    if (!result.candidates.length) {
+      setFeedback(result.unsupported
+        ? "A página usa streaming ou mídia protegida que a extensão ainda não consegue baixar diretamente."
+        : "Nenhuma fonte de vídeo/áudio direta foi encontrada nesta página. Cole um link direto acima.");
     } else {
-      $("desktop-hint").textContent = "SnowDownloader Desktop disponível";
+      setFeedback(result.candidates.length + " fonte(s) encontrada(s). Selecione uma para baixar.");
     }
   } catch (error) {
-    showError(error);
-  }
-}
-
-directButton.addEventListener("click", async () => {
-  directButton.disabled = true;
-  feedback.textContent = "Iniciando download pelo navegador…";
-  try {
-    await api.runtime.sendMessage({ type: "download" });
-    feedback.textContent = "Download enviado ao gerenciador do navegador.";
-  } catch (error) {
-    showError(error);
+    setFeedback(error?.message || "Não foi possível analisar esta página.");
   } finally {
-    directButton.disabled = false;
+    detectButton.disabled = false;
   }
 });
 
-desktopButton.addEventListener("click", async () => {
-  desktopButton.disabled = true;
-  feedback.textContent = "Enviando ao SnowDownloader Desktop…";
+downloadButton.addEventListener("click", async () => {
+  const url = urlInput.value.trim();
+  if (!validHttpUrl(url)) return;
+  downloadButton.disabled = true;
+  setFeedback("Verificando a mídia e iniciando o download…");
   try {
-    await api.runtime.sendMessage({ type: "desktop" });
-    feedback.textContent = "Link enviado ao aplicativo.";
+    const result = await api.runtime.sendMessage({ type: "download-url", url });
+    setFeedback("Download iniciado no navegador (ID " + result.id + ").");
   } catch (error) {
-    showError(error);
+    setFeedback(error?.message || "Não foi possível iniciar o download.");
   } finally {
-    desktopButton.disabled = false;
+    updateDownloadState();
   }
 });
 
-inspect();
+updateDownloadState();
