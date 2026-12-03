@@ -1,15 +1,23 @@
 const api = globalThis.browser ?? globalThis.chrome;
-const HOST = "com.snowdownloader.bridge";
-const FILES = new Set(["7z","avi","csv","flac","gif","gz","jpeg","jpg","m4a","m4v","mkv","mov","mp3","mp4","mpeg","mpg","ogg","opus","pdf","png","rar","tar","wav","webm","zip"]);
+const MEDIA_EXTENSIONS = new Set(["3gp","aac","avi","flac","m4a","m4v","mkv","mov","mp3","mp4","mpeg","mpg","oga","ogg","ogv","opus","wav","webm"]);
+const MEDIA_MIME = /^(video|audio)\//i;
 
-function direct(url) {
+function isHttpUrl(value) {
   try {
-    const parsed = new URL(url);
-    const leaf = parsed.pathname.split("/").pop() || "";
-    const extension = leaf.includes(".") ? leaf.split(".").pop().toLowerCase() : "";
-    return ["http:", "https:"].includes(parsed.protocol) && FILES.has(extension);
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
   } catch {
     return false;
+  }
+}
+
+function extensionOf(value) {
+  try {
+    const path = new URL(value).pathname;
+    const leaf = path.split("/").pop() || "";
+    return leaf.includes(".") ? leaf.split(".").pop().toLowerCase() : "";
+  } catch {
+    return "";
   }
 }
 
@@ -18,71 +26,97 @@ async function activeTab() {
   return tabs[0] || null;
 }
 
-function nativeHostAvailable() {
-  return new Promise((resolve) => {
-    let settled = false;
-    let port;
-    const finish = (available) => {
-      if (settled) return;
-      settled = true;
-      try { port?.disconnect(); } catch {}
-      resolve(available);
-    };
-    try {
-      port = api.runtime.connectNative(HOST);
-      port.onMessage.addListener(() => finish(true));
-      port.onDisconnect.addListener(() => finish(!api.runtime.lastError));
-      // A registered Native Messaging host starts and remains connected while idle.
-      // Disconnect after a short probe so the host exits cleanly without a request.
-      setTimeout(() => finish(true), 500);
-    } catch {
-      finish(false);
+async function scanActivePage() {
+  const tab = await activeTab();
+  if (!tab?.id || !/^https?:\/\//i.test(tab.url || "")) {
+    throw new Error("Abra primeiro uma página com vídeo.");
+  }
+  const results = await api.scripting.executeScript({
+    target: { tabId: tab.id },
+    func: () => {
+      const found = new Map();
+      const add = (raw, label) => {
+        if (!raw || raw.startsWith("blob:") || raw.startsWith("data:")) return;
+        try {
+          const url = new URL(raw, location.href);
+          if (!["http:", "https:"].includes(url.protocol)) return;
+          found.set(url.href, { url: url.href, label });
+        } catch {}
+      };
+      document.querySelectorAll("video, audio").forEach((media, index) => {
+        add(media.currentSrc, "Mídia " + (index + 1) + " — fonte atual");
+        add(media.src, "Mídia " + (index + 1));
+        media.querySelectorAll("source").forEach((source) => add(source.src, "Fonte de mídia"));
+      });
+      performance.getEntriesByType("resource").forEach((entry) => {
+        if (/\.(mp4|webm|mov|m4v|mp3|m4a|ogg|ogv|mpd|m3u8)(?:$|[?#])/i.test(entry.name)) {
+          add(entry.name, "Recurso de mídia");
+        }
+      });
+      return [...found.values()].slice(0, 20);
     }
   });
+  const candidates = results?.[0]?.result || [];
+  const unsupported = candidates.length === 0 && await pageHasStreaming(tab.id);
+  return { candidates, unsupported };
 }
 
-function nativeEnqueue(url) {
-  return new Promise((resolve, reject) => {
-    let settled = false;
-    const port = api.runtime.connectNative(HOST);
-    const finish = (error, value) => {
-      if (settled) return;
-      settled = true;
-      try { port.disconnect(); } catch {}
-      error ? reject(error) : resolve(value);
-    };
-    port.onMessage.addListener((message) => message?.ok
-      ? finish(null, message)
-      : finish(new Error(message?.error || "O aplicativo recusou o link.")));
-    port.onDisconnect.addListener(() => {
-      const reason = api.runtime.lastError?.message;
-      if (!settled) finish(new Error(reason || "Não foi possível conectar ao SnowDownloader Desktop."));
+async function pageHasStreaming(tabId) {
+  try {
+    const result = await api.scripting.executeScript({
+      target: { tabId },
+      func: () => performance.getEntriesByType("resource").some((entry) => /\.(m3u8|mpd)(?:$|[?#])/i.test(entry.name))
     });
-    port.postMessage({ type: "enqueue", url });
-  });
+    return Boolean(result?.[0]?.result);
+  } catch {
+    return false;
+  }
+}
+
+async function verifyMedia(url) {
+  const extension = extensionOf(url);
+  if (MEDIA_EXTENSIONS.has(extension)) return true;
+  try {
+    const response = await fetch(url, { method: "HEAD", redirect: "follow" });
+    const type = response.headers.get("content-type") || "";
+    if (MEDIA_MIME.test(type)) return true;
+    if (/mpegurl|dash\+xml/i.test(type)) {
+      throw new Error("Este link usa streaming HLS/DASH. A extensão ainda não monta esses fluxos em um arquivo.");
+    }
+    if (response.ok && type && !/octet-stream/i.test(type)) {
+      throw new Error("O endereço não parece ser um vídeo ou áudio direto (" + type + ").");
+    }
+    if (response.status === 403 || response.status === 405) {
+      throw new Error("O servidor bloqueou a verificação do link. Tente um endereço direto terminado em .mp4, .webm ou outro formato de mídia.");
+    }
+    return true;
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error("Não foi possível validar esse endereço. Use um link direto de vídeo/áudio (MP4, WebM, MP3 etc.).");
+    }
+    throw error;
+  }
 }
 
 api.runtime.onMessage.addListener((message) => {
-  if (message?.type === "inspect") {
-    return Promise.all([activeTab(), nativeHostAvailable()]).then(([tab, desktopAvailable]) => ({
-      url: tab?.url || "",
-      title: tab?.title || "",
-      direct: direct(tab?.url || ""),
-      desktopAvailable
-    }));
+  if (message?.type === "scan-page") {
+    return scanActivePage();
   }
-  if (message?.type === "download") {
-    return activeTab().then(async (tab) => {
-      if (!tab?.url || !direct(tab.url)) throw new Error("Não é um arquivo direto compatível.");
-      const id = await api.downloads.download({ url: tab.url, saveAs: true, conflictAction: "uniquify" });
+  if (message?.type === "download-url") {
+    return (async () => {
+      const url = String(message.url || "").trim();
+      if (!isHttpUrl(url)) throw new Error("Informe um endereço HTTP ou HTTPS válido.");
+      if (/\.(m3u8|mpd)(?:$|[?#])/i.test(url)) {
+        throw new Error("Este link usa streaming HLS/DASH. A extensão ainda não monta esses fluxos em um arquivo.");
+      }
+      await verifyMedia(url);
+      const id = await api.downloads.download({
+        url,
+        saveAs: true,
+        conflictAction: "uniquify"
+      });
       return { ok: true, id };
-    });
-  }
-  if (message?.type === "desktop") {
-    return activeTab().then((tab) => {
-      if (!tab?.url || !/^https?:\/\//i.test(tab.url)) throw new Error("A aba não tem uma URL HTTP/HTTPS válida.");
-      return nativeEnqueue(tab.url);
-    });
+    })();
   }
   return undefined;
 });
