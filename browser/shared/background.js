@@ -1,4 +1,6 @@
-importScripts("providers.js");\nconst api = globalThis.browser ?? globalThis.chrome;
+importScripts("providers.js");
+if (typeof importScripts === "function") importScripts("providers.js");
+const api = globalThis.browser ?? globalThis.chrome;
 const MEDIA_EXTENSIONS = new Set(["3gp","aac","avi","flac","m4a","m4v","mkv","mov","mp3","mp4","mpeg","mpg","oga","ogg","ogv","opus","wav","webm"]);
 const MEDIA_MIME = /^(video|audio)\//i;
 
@@ -31,7 +33,9 @@ async function scanActivePage() {
   if (!tab?.id || !/^https?:\/\//i.test(tab.url || "")) {
     throw new Error("Abra primeiro uma página com vídeo.");
   }
-  const provider = globalThis.SnowProviders.classify(tab.url);\n  const results = await api.scripting.executeScript({
+  const provider = globalThis.SnowProviders.classify(tab.url);
+  const provider = globalThis.SnowProviders.classify(tab.url);
+  const results = await api.scripting.executeScript({
     target: { tabId: tab.id },
     func: () => {
       const found = new Map();
@@ -106,6 +110,8 @@ api.runtime.onMessage.addListener((message) => {
     return (async () => {
       const url = String(message.url || "").trim();
       if (!isHttpUrl(url)) throw new Error("Informe um endereço HTTP ou HTTPS válido.");
+      const provider = globalThis.SnowProviders.classify(url);
+      if (provider) throw new Error(provider.message);
       if (/\.(m3u8|mpd)(?:$|[?#])/i.test(url)) {
         throw new Error("Este link usa streaming HLS/DASH. A extensão ainda não monta esses fluxos em um arquivo.");
       }
