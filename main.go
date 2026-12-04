@@ -446,7 +446,7 @@ func (a *SnowApp) run() error {
 						Children: []Widget{
 							PushButton{
 								Text:      "📋  Colar e baixar",
-								MinSize:   Size{Width: 170, Height: 34},
+								MinSize:   Size{Width: 180, Height: 40},
 								OnClicked: pasteAndGo,
 							},
 							HSpacer{},
@@ -459,7 +459,7 @@ func (a *SnowApp) run() error {
 							},
 							PushButton{
 								Text:      "▶  Baixar",
-								MinSize:   Size{Width: 130, Height: 34},
+								MinSize:   Size{Width: 145, Height: 40},
 								OnClicked: addAndStart,
 							},
 						},
@@ -567,7 +567,7 @@ func (a *SnowApp) run() error {
 				MultiSelection:           true,
 				ColumnsOrderable:         false,
 				LastColumnStretched:      true,
-				CustomRowHeight:          28,
+				CustomRowHeight:          36,
 				Model:                    a.table,
 				StyleCell:                func(st *walk.CellStyle) { a.styleCell(a.table, st) },
 				OnItemActivated:          dl.openSelected, // duplo clique / Enter abre o vídeo
@@ -583,11 +583,11 @@ func (a *SnowApp) run() error {
 					Action{Text: "Remover da lista", OnTriggered: dl.removeSelected},
 				},
 				Columns: []TableViewColumn{
-					{Title: "Título / link", Width: 380},
-					{Title: "Status", Width: 220},
-					{Title: "Progresso", Width: 140},
-					{Title: "Velocidade", Width: 100},
-					{Title: "Restante", Width: 80},
+					{Title: "Título / link", Width: 430},
+					{Title: "Status", Width: 170},
+					{Title: "Progresso", Width: 150},
+					{Title: "Velocidade", Width: 115},
+					{Title: "Restante", Width: 95},
 				},
 			},
 			Composite{
@@ -661,7 +661,7 @@ func (a *SnowApp) run() error {
 								AssignTo:     &convCB,
 								Model:        convNames(),
 								CurrentIndex: clamp(s.ConvFormat, len(convFormats)),
-								MinSize:      Size{Width: 380},
+								MinSize:      Size{Width: 430},
 								OnCurrentIndexChanged: func() {
 									i := convCB.CurrentIndex()
 									if convHintTE != nil && i >= 0 && i < len(convFormats) {
@@ -672,7 +672,7 @@ func (a *SnowApp) run() error {
 							HSpacer{},
 							PushButton{
 								Text:      "📂  Adicionar arquivos…",
-								MinSize:   Size{Width: 210, Height: 34},
+								MinSize:   Size{Width: 220, Height: 40},
 								OnClicked: addConvDialog,
 							},
 						},
@@ -729,7 +729,7 @@ func (a *SnowApp) run() error {
 				MultiSelection:           true,
 				ColumnsOrderable:         false,
 				LastColumnStretched:      true,
-				CustomRowHeight:          28,
+				CustomRowHeight:          36,
 				Model:                    a.ctable,
 				StyleCell:                func(st *walk.CellStyle) { a.styleCell(a.ctable, st) },
 				OnItemActivated:          cv.openSelected, // duplo clique / Enter abre o arquivo convertido
@@ -744,11 +744,11 @@ func (a *SnowApp) run() error {
 					Action{Text: "Remover da lista", OnTriggered: cv.removeSelected},
 				},
 				Columns: []TableViewColumn{
-					{Title: "Arquivo", Width: 380},
-					{Title: "Status", Width: 220},
-					{Title: "Progresso", Width: 140},
-					{Title: "Velocidade", Width: 100},
-					{Title: "Restante", Width: 80},
+					{Title: "Arquivo", Width: 430},
+					{Title: "Status", Width: 170},
+					{Title: "Progresso", Width: 150},
+					{Title: "Velocidade", Width: 115},
+					{Title: "Restante", Width: 95},
 				},
 			},
 			Composite{
@@ -768,20 +768,45 @@ func (a *SnowApp) run() error {
 	err := MainWindow{
 		AssignTo:    &a.mw,
 		Title:       appTitle + versionSuffix() + " — baixe vídeos, lives, reels e áudios",
-		MinSize:     Size{Width: 820, Height: 520},
-		Size:        Size{Width: 1000, Height: 700},
+		MinSize:     Size{Width: 960, Height: 640},
+		Size:        Size{Width: 1180, Height: 790},
 		Font:        Font{Family: "Segoe UI", PointSize: 10},
 		OnDropFiles: dropFiles,
 		Layout: VBox{
-			Margins: Margins{Left: 12, Top: 12, Right: 12, Bottom: 10},
-			Spacing: 8,
+			Margins: Margins{Left: 18, Top: 16, Right: 18, Bottom: 14},
+			Spacing: 12,
 		},
 		Children: []Widget{
+			Composite{
+				Layout: HBox{Margins: Margins{Left: 2, Top: 0, Right: 2, Bottom: 4}, Spacing: 10},
+				MaxSize: Size{Height: 58},
+				Children: []Widget{
+					Label{Text: "❄", Font: Font{Family: "Segoe UI", PointSize: 25, Bold: true}, TextColor: walk.RGB(124, 92, 255), MinSize: Size{Width: 38}},
+					Composite{
+						Layout: VBox{MarginsZero: true, Spacing: 0},
+						Children: []Widget{
+							Label{Text: "SNOWDOWNLOADER", Font: Font{Family: "Segoe UI", PointSize: 13, Bold: true}},
+							Label{Text: "Media manager  •  downloads & conversion", Font: Font{Family: "Segoe UI", PointSize: 8}, TextColor: walk.RGB(115, 122, 140)},
+						},
+					},
+					HSpacer{},
+					Label{Text: "DESKTOP  /  WINDOWS", Font: Font{Family: "Segoe UI", PointSize: 8, SemiBold: true}, TextColor: walk.RGB(124, 92, 255)},
+				},
+			},
 			TabWidget{
 				AssignTo: &tabs,
 				Pages:    []TabPage{baixarPage, converterPage},
 			},
-			Label{AssignTo: &a.statusLB, Text: "Preparando…"},
+			Composite{
+				Layout: HBox{Margins: Margins{Left: 8, Top: 5, Right: 8, Bottom: 3}, Spacing: 8},
+				MaxSize: Size{Height: 28},
+				Children: []Widget{
+					Label{Text: "●", Font: Font{Family: "Segoe UI", PointSize: 8, Bold: true}, TextColor: walk.RGB(38, 166, 127)},
+					Label{AssignTo: &a.statusLB, Text: "Preparando…", Font: Font{Family: "Segoe UI", PointSize: 9}},
+					HSpacer{},
+					Label{Text: "SNOW  •  READY WHEN YOU ARE", Font: Font{Family: "Segoe UI", PointSize: 8}, TextColor: walk.RGB(130, 136, 152)},
+				},
+			},
 		},
 	}.Create()
 	if err != nil {
