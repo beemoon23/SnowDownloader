@@ -144,6 +144,22 @@ public sealed class MainViewModel : ViewModelBase
             return;
         }
 
+        // A release "latest" ainda publica a versão antiga em Go. Sem
+        // esse bloqueio, qualquer SHA diferente era oferecido como
+        // "versão nova" e o app WinUI se substituía pelo .exe velho.
+        if (!remote.IsWinUi)
+        {
+            if (manual)
+            {
+                await DialogHelper.ShowMessageAsync(window, "SnowDownloader",
+                    "A atualização automática ainda não está disponível para a versão WinUI: " +
+                    "a release \"latest\" do GitHub ainda é a versão antiga em Go.\n\n" +
+                    "Baixe a versão WinUI nova pela aba Actions/Artifacts do PR #3 (ou pela Releases, quando houver).");
+            }
+
+            return;
+        }
+
         if (UpdateService.SameBuild(remote.Build, UpdateService.BuildId))
         {
             if (manual)

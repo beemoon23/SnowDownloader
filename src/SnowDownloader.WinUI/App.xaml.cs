@@ -24,6 +24,12 @@ public partial class App : Application
     {
         UpdateService.CleanupOldExe();
 
+        // As notificações só funcionam depois do registro — TryRegister()
+        // nunca era chamado, então NotificationService.Show() sempre saía
+        // cedo e nenhum balão aparecia. Em app desempacotado o registro
+        // pode falhar; nesse caso ele é ignorado silenciosamente.
+        NotificationService.TryRegister();
+
         _window = new MainWindow();
         _window.Activate();
 

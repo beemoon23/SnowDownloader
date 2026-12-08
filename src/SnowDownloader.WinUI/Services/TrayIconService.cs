@@ -63,6 +63,17 @@ public sealed class TrayIconService : IDisposable
     [DllImport("user32.dll", SetLastError = true)]
     private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
 
+    // SetWindowLongPtr só existe no user32 de 64 bits; no x86 (o csproj
+    // lista win-x86 em RuntimeIdentifiers) o export é SetWindowLong.
+    // Chamar SetWindowLongPtr num build x86 quebra o app ao abrir.
+    [DllImport("user32.dll", EntryPoint = "SetWindowLong", SetLastError = true)]
+    private static extern IntPtr SetWindowLong(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
+
+    private static IntPtr SetWndProc(IntPtr hWnd, IntPtr proc) =>
+        IntPtr.Size == 8
+            ? SetWindowLongPtr(hWnd, GWL_WNDPROC, proc)
+            : SetWindowLong(hWnd, GWL_WNDPROC, proc);
+
     [DllImport("user32.dll", SetLastError = true)]
     private static extern IntPtr CallWindowProc(IntPtr lpPrevWndFunc, IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
 
@@ -105,7 +116,7 @@ public sealed class TrayIconService : IDisposable
 
         // Subclassifica a janela para receber os cliques no ícone da bandeja.
         var procPtr = Marshal.GetFunctionPointerForDelegate(_wndProc);
-        _originalWndProc = SetWindowLongPtr(_hwnd, GWL_WNDPROC, procPtr);
+        _originalWndProc = SetWndProc(_hwnd, procPtr);
 
         var data = new NotifyIconData
         {
@@ -191,7 +202,7 @@ public sealed class TrayIconService : IDisposable
 
         if (_originalWndProc != IntPtr.Zero)
         {
-            SetWindowLongPtr(_hwnd, GWL_WNDPROC, _originalWndProc);
+            SetWndProc(_hwnd, _originalWndProc);
         }
     }
 }

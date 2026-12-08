@@ -28,12 +28,19 @@ public sealed class RelayCommand : ICommand
     public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 }
 
-/// <summary>Comando assíncrono (dispara e esquece; erros viram mensagem de status).</summary>
+/// <summary>
+/// Comando assíncrono (dispara e esquece; erros viram mensagem de status).
+/// Trava de reentrância: enquanto uma execução está em andamento, novos
+/// cliques são ignorados (CanExecute fica falso). Sem isso, um duplo clique
+/// em "Colar e baixar" abria dois diálogos sobre o mesmo XamlRoot — o WinUI
+/// só permite um ContentDialog por vez — e o app travava.
+/// </summary>
 public sealed class AsyncRelayCommand : ICommand
 {
     private readonly Func<object?, Task> _execute;
     private readonly Func<object?, bool>? _canExecute;
     private readonly Action<Exception>? _onError;
+    private bool _isExecuting;
 
     public AsyncRelayCommand(Func<Task> execute, Func<bool>? canExecute = null, Action<Exception>? onError = null)
         : this(_ => execute(), canExecute is null ? null : _ => canExecute(), onError)
@@ -49,17 +56,30 @@ public sealed class AsyncRelayCommand : ICommand
 
     public event EventHandler? CanExecuteChanged;
 
-    public bool CanExecute(object? parameter) => _canExecute?.Invoke(parameter) ?? true;
+    public bool CanExecute(object? parameter) => !_isExecuting && (_canExecute?.Invoke(parameter) ?? true);
 
     public void Execute(object? parameter)
     {
+        if (_isExecuting)
+        {
+            return;
+        }
+
+        _isExecuting = true;
+        RaiseCanExecuteChanged();
+        // Volta para o contexto de sincronização da UI para destravar o botão.
+        var scheduler = SynchronizationContext.Current is null
+            ? TaskScheduler.Default
+            : TaskScheduler.FromCurrentSynchronizationContext();
         _ = _execute(parameter).ContinueWith(t =>
         {
+            _isExecuting = false;
+            RaiseCanExecuteChanged();
             if (t.Exception is not null)
             {
                 _onError?.Invoke(t.Exception.InnerException ?? t.Exception);
             }
-        }, TaskScheduler.Default);
+        }, scheduler);
     }
 
     public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);

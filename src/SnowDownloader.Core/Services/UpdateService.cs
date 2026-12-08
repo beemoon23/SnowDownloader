@@ -48,7 +48,15 @@ public sealed class UpdateService
     public static bool SameBuild(string a, string b) =>
         a.Length > 0 && b.Length > 0 && (a.StartsWith(b, StringComparison.Ordinal) || b.StartsWith(a, StringComparison.Ordinal));
 
-    public sealed record RemoteInfo(string Build, string Url);
+    /// <summary>
+    /// IsWinUi indica se a release "latest" é da versão WinUI (C#).
+    /// Hoje ela ainda é a versão antiga em Go: sem esse marcador, qualquer
+    /// SHA diferente era tratado como "versão nova" e o app C# se
+    /// "atualizava" para o .exe velho em Go. Até existir um canal de
+    /// release WinUI (corpo com "winui:SHA"), a auto-atualização fica
+    /// desligada — ver MainViewModel.CheckAppUpdateAsync.
+    /// </summary>
+    public sealed record RemoteInfo(string Build, string Url, bool IsWinUi);
 
     private sealed class ReleaseDto
     {
@@ -100,7 +108,8 @@ public sealed class UpdateService
             throw new InvalidOperationException("a release publicada não tem o formato esperado");
         }
 
-        return new RemoteInfo(build, url);
+        var isWinUi = release.Body.Contains("winui", StringComparison.OrdinalIgnoreCase);
+        return new RemoteInfo(build, url, isWinUi);
     }
 
     /// <summary>Baixa o .exe novo e troca pelo atual. Devolve o caminho do .exe para reabrir.</summary>
