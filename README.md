@@ -146,3 +146,43 @@ Compilada assim, a cópia fica sem código de versão e não se atualiza sozinha
 - Baixar conteúdo de terceiros pode ir contra os termos da plataforma; use para o que você
   tem direito (uso pessoal, seu próprio conteúdo, material liberado).
 - Cancelar uma live no meio deixa o arquivo parcial (ele continua tocável, pois usa MPEG-TS).
+
+
+## Versão WinUI (C#, em desenvolvimento)
+
+Uma reescrita do app em **C# com WinUI 3** (Windows App SDK, .NET 8) está em
+andamento na pasta `src/` (branch `rewrite/winui-csharp`). O motivo: a interface
+atual usa o Walk, que desenha os controles com o tema nativo do Windows e não
+permite personalizar o visual — a janela fica sempre branca. A versão WinUI tem
+tema violeta escuro próprio, aplicado à janela inteira, e corrige um problema de
+usabilidade da versão Go: a pasta de destino não fica mais escondida atrás de
+"Mostrar opções" — ela é um campo sempre visível e, se estiver vazia ao clicar
+em Baixar, o seletor de pastas abre na hora.
+
+A versão Go continua na raiz do repositório e é a que o instalador atual
+publica. A versão WinUI é o futuro do app; até ela estar pronta, nada muda
+para quem já usa o programa.
+
+### Compilar a versão WinUI (só Windows)
+
+Pré-requisitos: Windows 10 19041+ (ou 11), Visual Studio 2022 com o workload
+"Desenvolvimento para desktop com .NET" e o Windows App SDK (instalado via
+NuGet na compilação).
+
+```powershell
+dotnet build src/SnowDownloader.sln -c Release
+dotnet test src/SnowDownloader.Core.Tests -c Release
+```
+
+O `.exe` gerado fica em `src/SnowDownloader.WinUI/bin/Release/net8.0-windows10.0.19041.0/`.
+Como é um app desempacotado, ele roda sozinho (um único `.exe`), igual à
+versão Go. O CI (`build-winui.yml`) compila e roda os testes a cada PR que
+toca `src/`.
+
+### Estrutura do `src/`
+
+| Pasta/arquivo | O que faz |
+|---|---|
+| `SnowDownloader.Core/` | Motor do app, sem interface: yt-dlp, conversão, ferramentas, configurações, histórico e atualização |
+| `SnowDownloader.WinUI/` | Janela WinUI 3 (abas Baixar/Converter, tema violeta, bandeja) |
+| `SnowDownloader.Core.Tests/` | Testes xUnit da lógica pura (argumentos do yt-dlp/ffmpeg, trechos, histórico) |
