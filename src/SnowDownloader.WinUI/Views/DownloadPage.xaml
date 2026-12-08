@@ -1,0 +1,152 @@
+<UserControl
+    x:Class="SnowDownloader.WinUI.Views.DownloadPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:SnowDownloader.Core.Models"
+    xmlns:local="using:SnowDownloader.WinUI">
+    <UserControl.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+        <DataTemplate x:Key="JobRowTemplate" x:DataType="models:JobItem">
+            <Grid ColumnDefinitions="*,150,170,100,80" Padding="0,6,0,6">
+                <TextBlock Grid.Column="0" Text="{x:Bind DisplayName, Mode=OneWay}"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{x:Bind Status, Mode=OneWay}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <ProgressBar Width="110" Height="8" Minimum="0" Maximum="100"
+                                 Value="{x:Bind ProgressValue, Mode=OneWay}"
+                                 IsIndeterminate="{x:Bind IsProgressIndeterminate, Mode=OneWay}" />
+                    <TextBlock Text="{x:Bind Percent, Mode=OneWay}" Width="52" />
+                </StackPanel>
+                <TextBlock Grid.Column="3" Text="{x:Bind Speed, Mode=OneWay}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="4" Text="{x:Bind Eta, Mode=OneWay}" VerticalAlignment="Center" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="10" Padding="2,4,2,0"
+          AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop">
+        <!-- Pasta de destino: sempre visível (correção do bug da versão Go). -->
+        <Border Grid.Row="0" Background="{ThemeResource SnowCardBrush}"
+                BorderBrush="{ThemeResource SnowCardBorderBrush}" BorderThickness="1"
+                CornerRadius="8" Padding="12,10">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                <TextBlock Grid.Column="0" Text="Pasta de destino:" VerticalAlignment="Center"
+                           FontWeight="SemiBold" />
+                <TextBox Grid.Column="1" Text="{Binding OutDir, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         PlaceholderText="Escolha onde salvar os downloads…" />
+                <Button Grid.Column="2" Content="Escolher…" Command="{Binding BrowseFolderCommand}" />
+                <Button Grid.Column="3" Content="Abrir pasta" Command="{Binding OpenFolderCommand}" />
+            </Grid>
+        </Border>
+
+        <!-- Colar link -->
+        <Border Grid.Row="1" Background="{ThemeResource SnowCardBrush}"
+                BorderBrush="{ThemeResource SnowCardBorderBrush}" BorderThickness="1"
+                CornerRadius="8" Padding="12,10">
+            <StackPanel Spacing="8">
+                <TextBlock Text="Cole o link (de qualquer site) e o download começa sozinho — ou arraste um .txt com vários links"
+                           TextWrapping="Wrap" />
+                <TextBox x:Name="UrlTextBox" AcceptsReturn="True" TextWrapping="Wrap"
+                         MinHeight="56" MaxHeight="90" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         Text="{Binding UrlText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         PlaceholderText="https://…" TextChanged="OnUrlTextChanged" />
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                    <Button Grid.Column="0" Content="📋  Colar e baixar" MinWidth="180" MinHeight="40"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Command="{Binding PasteAndDownloadCommand}" />
+                    <CheckBox Grid.Column="2" Content="Mostrar opções" VerticalAlignment="Center"
+                              IsChecked="{Binding ShowOptions, Mode=TwoWay}" />
+                    <Button Grid.Column="3" Content="▶  Baixar" MinWidth="145" MinHeight="40"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Command="{Binding DownloadCommand}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Opções (colapsável; a pasta de destino já está fora daqui) -->
+        <Border Grid.Row="2" Background="{ThemeResource SnowCardBrush}"
+                BorderBrush="{ThemeResource SnowCardBorderBrush}" BorderThickness="1"
+                CornerRadius="8" Padding="12,10"
+                Visibility="{Binding ShowOptions, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*,Auto,*,Auto,*" ColumnSpacing="8">
+                    <TextBlock Grid.Column="0" Text="Qualidade:" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding QualityNames}"
+                              SelectedIndex="{Binding QualityIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" />
+                    <TextBlock Grid.Column="2" Text="Cookies do navegador:" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="3" ItemsSource="{Binding CookieNames}"
+                              SelectedIndex="{Binding CookiesIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" />
+                    <TextBlock Grid.Column="4" Text="Simultâneos:" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="5" ItemsSource="{Binding ConcurrencyNames}"
+                              SelectedIndex="{Binding ConcurrencyIndex, Mode=TwoWay}" HorizontalAlignment="Stretch" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="20">
+                    <CheckBox Content="Miniatura e metadados no arquivo" IsChecked="{Binding Thumbnail, Mode=TwoWay}" />
+                    <CheckBox Content="Legendas (PT/EN)" IsChecked="{Binding Subtitles, Mode=TwoWay}" />
+                    <CheckBox Content="Baixar playlist / canal inteiro" IsChecked="{Binding Playlist, Mode=TwoWay}" />
+                    <CheckBox Content="Live: gravar desde o início" IsChecked="{Binding LiveFromStart, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <CheckBox Content="Baixar só um trecho do vídeo:" IsChecked="{Binding SectionEnabled, Mode=TwoWay}" />
+                    <TextBlock Text="de" VerticalAlignment="Center" />
+                    <TextBox Width="80" PlaceholderText="0:00" Text="{Binding SectionFrom, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="até" VerticalAlignment="Center" />
+                    <TextBox Width="80" PlaceholderText="fim" Text="{Binding SectionTo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="(ex.: 1:30 e 5:00; vale para os próximos links)" VerticalAlignment="Center"
+                               Foreground="{ThemeResource SnowMutedBrush}" />
+                </StackPanel>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <CheckBox Grid.Column="0" Content="Minimizar para a bandeja (perto do relógio)"
+                              IsChecked="{Binding TrayMin, Mode=TwoWay}" VerticalAlignment="Center" />
+                    <Button Grid.Column="2" Content="Limpar histórico" Command="{Binding ClearHistoryCommand}" />
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <TextBlock Grid.Column="0" Text="Argumentos extras do yt-dlp (avançado):" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Text="{Binding ExtraArgs, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             PlaceholderText="ex.: --limit-rate 2M" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Fila -->
+        <Border Grid.Row="3" Background="{ThemeResource SnowCardBrush}"
+                BorderBrush="{ThemeResource SnowCardBorderBrush}" BorderThickness="1" CornerRadius="8">
+            <Grid RowDefinitions="Auto,*">
+                <Grid Grid.Row="0" ColumnDefinitions="*,150,170,100,80" Padding="12,10,12,4">
+                    <TextBlock Grid.Column="0" Text="Título / link" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Text="Status" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="2" Text="Progresso" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="3" Text="Velocidade" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="4" Text="Restante" FontWeight="SemiBold" />
+                </Grid>
+                <ListView Grid.Row="1" x:Name="JobsList" ItemsSource="{Binding Jobs}"
+                          SelectionMode="Extended" ItemTemplate="{StaticResource JobRowTemplate}"
+                          SelectionChanged="OnSelectionChanged" DoubleTapped="OnItemDoubleTapped">
+                    <ListView.ContextFlyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem Text="Abrir arquivo" Click="OnOpenFileClicked" />
+                            <MenuFlyoutItem Text="Mostrar na pasta" Click="OnShowInFolderClicked" />
+                            <MenuFlyoutItem Text="Converter este arquivo…" Click="OnConvertFileClicked" />
+                            <MenuFlyoutItem Text="Copiar link" Click="OnCopyLinksClicked" />
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem Text="Cancelar" Click="OnCancelClicked" />
+                            <MenuFlyoutItem Text="Tentar de novo" Click="OnRetryClicked" />
+                            <MenuFlyoutItem Text="Remover da lista" Click="OnRemoveClicked" />
+                        </MenuFlyout>
+                    </ListView.ContextFlyout>
+                </ListView>
+            </Grid>
+        </Border>
+
+        <!-- Ações -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8">
+            <Button Content="Cancelar selecionados" Command="{Binding CancelSelectedCommand}" />
+            <Button Content="Tentar de novo" Command="{Binding RetrySelectedCommand}" />
+            <Button Content="Limpar concluídos" Command="{Binding ClearDoneCommand}" />
+            <Border Width="8" />
+            <Button Content="Abrir pasta" Command="{Binding OpenFolderCommand}" />
+            <Button Content="Atualizar yt-dlp" Command="{Binding UpdateYtDlpCommand}" />
+            <Button Content="Atualizar app" Command="{Binding UpdateAppCommand}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

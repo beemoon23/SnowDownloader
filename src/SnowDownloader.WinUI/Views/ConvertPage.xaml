@@ -1,0 +1,99 @@
+<UserControl
+    x:Class="SnowDownloader.WinUI.Views.ConvertPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:SnowDownloader.Core.Models"
+    xmlns:local="using:SnowDownloader.WinUI">
+    <UserControl.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+        <DataTemplate x:Key="JobRowTemplate" x:DataType="models:JobItem">
+            <Grid ColumnDefinitions="*,150,170,100,80" Padding="0,6,0,6">
+                <TextBlock Grid.Column="0" Text="{x:Bind DisplayName, Mode=OneWay}"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{x:Bind Status, Mode=OneWay}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <ProgressBar Width="110" Height="8" Minimum="0" Maximum="100"
+                                 Value="{x:Bind ProgressValue, Mode=OneWay}"
+                                 IsIndeterminate="{x:Bind IsProgressIndeterminate, Mode=OneWay}" />
+                    <TextBlock Text="{x:Bind Percent, Mode=OneWay}" Width="52" />
+                </StackPanel>
+                <TextBlock Grid.Column="3" Text="{x:Bind Speed, Mode=OneWay}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="4" Text="{x:Bind Eta, Mode=OneWay}" VerticalAlignment="Center" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10" Padding="2,4,2,0"
+          AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop">
+        <!-- Formato e arquivos -->
+        <Border Grid.Row="0" Background="{ThemeResource SnowCardBrush}"
+                BorderBrush="{ThemeResource SnowCardBorderBrush}" BorderThickness="1"
+                CornerRadius="8" Padding="12,10">
+            <StackPanel Spacing="10">
+                <TextBlock Text="Converter arquivos que já estão no PC — escolha o formato e arraste os arquivos (ou uma pasta) para a janela"
+                           TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <TextBlock Grid.Column="0" Text="Converter para:" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding FormatNames}"
+                              SelectedIndex="{Binding FormatIndex, Mode=TwoWay}"
+                              HorizontalAlignment="Stretch" MinWidth="430" />
+                    <Button Grid.Column="2" Content="📂  Adicionar arquivos…" MinWidth="220" MinHeight="40"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Command="{Binding AddFilesCommand}" />
+                </Grid>
+                <TextBlock Text="{Binding FormatHint}" TextWrapping="Wrap"
+                           Foreground="{ThemeResource SnowMutedBrush}" />
+                <CheckBox Content="Salvar na mesma pasta do arquivo original"
+                          IsChecked="{Binding SameDir, Mode=TwoWay}" />
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <TextBlock Grid.Column="0" Text="Pasta de saída:" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1" Text="{Binding ConvOutDir, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             IsEnabled="{Binding OutputEnabled}" />
+                    <Button Grid.Column="2" Content="Escolher…" Command="{Binding BrowseOutputCommand}"
+                            IsEnabled="{Binding OutputEnabled}" />
+                </Grid>
+                <TextBlock Text="O arquivo original nunca é apagado nem sobrescrito. O resultado ganha um nome novo se já existir um igual."
+                           TextWrapping="Wrap" Foreground="{ThemeResource SnowMutedBrush}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Fila -->
+        <Border Grid.Row="1" Background="{ThemeResource SnowCardBrush}"
+                BorderBrush="{ThemeResource SnowCardBorderBrush}" BorderThickness="1" CornerRadius="8">
+            <Grid RowDefinitions="Auto,*">
+                <Grid Grid.Row="0" ColumnDefinitions="*,150,170,100,80" Padding="12,10,12,4">
+                    <TextBlock Grid.Column="0" Text="Arquivo" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Text="Status" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="2" Text="Progresso" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="3" Text="Velocidade" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="4" Text="Restante" FontWeight="SemiBold" />
+                </Grid>
+                <ListView Grid.Row="1" x:Name="JobsList" ItemsSource="{Binding Jobs}"
+                          SelectionMode="Extended" ItemTemplate="{StaticResource JobRowTemplate}"
+                          SelectionChanged="OnSelectionChanged" DoubleTapped="OnItemDoubleTapped">
+                    <ListView.ContextFlyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem Text="Abrir arquivo convertido" Click="OnOpenFileClicked" />
+                            <MenuFlyoutItem Text="Mostrar na pasta" Click="OnShowInFolderClicked" />
+                            <MenuFlyoutItem Text="Copiar caminho do original" Click="OnCopyPathsClicked" />
+                            <MenuFlyoutSeparator />
+                            <MenuFlyoutItem Text="Cancelar" Click="OnCancelClicked" />
+                            <MenuFlyoutItem Text="Tentar de novo" Click="OnRetryClicked" />
+                            <MenuFlyoutItem Text="Remover da lista" Click="OnRemoveClicked" />
+                        </MenuFlyout>
+                    </ListView.ContextFlyout>
+                </ListView>
+            </Grid>
+        </Border>
+
+        <!-- Ações -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+            <Button Content="Cancelar selecionados" Command="{Binding CancelSelectedCommand}" />
+            <Button Content="Tentar de novo" Command="{Binding RetrySelectedCommand}" />
+            <Button Content="Limpar concluídos" Command="{Binding ClearDoneCommand}" />
+            <Border Width="8" />
+            <Button Content="Abrir arquivo convertido" Command="{Binding OpenFileCommand}" />
+            <Button Content="Mostrar na pasta" Command="{Binding ShowInFolderCommand}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

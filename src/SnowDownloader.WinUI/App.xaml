@@ -1,0 +1,82 @@
+<Application
+    x:Class="SnowDownloader.WinUI.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    RequestedTheme="Dark">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <!--
+                    Tema SnowDownloader: noite violeta (Elune), igual à identidade
+                    do portfólio SoutoTech. O tema é aplicado à janela inteira —
+                    é exatamente o que o Walk não conseguia fazer.
+                -->
+                <ResourceDictionary x:Key="Dark">
+                    <Color x:Key="SystemAccentColor">#A78BFA</Color>
+                    <Color x:Key="SystemAccentColorLight1">#C4B5FD</Color>
+                    <Color x:Key="SystemAccentColorDark1">#7C6BD6</Color>
+
+                    <!-- Fundo da janela e das páginas -->
+                    <SolidColorBrush x:Key="ApplicationPageBackgroundThemeBrush" Color="#0C0918" />
+                    <SolidColorBrush x:Key="SnowBackgroundBrush" Color="#0C0918" />
+                    <SolidColorBrush x:Key="SnowBackgroundSoftBrush" Color="#120D24" />
+                    <!-- Cartões / painéis -->
+                    <SolidColorBrush x:Key="SnowCardBrush" Color="#17112B" />
+                    <SolidColorBrush x:Key="SnowCardBorderBrush" Color="#2E2450" />
+                    <!-- Textos -->
+                    <SolidColorBrush x:Key="SnowTextBrush" Color="#EDE9F8" />
+                    <SolidColorBrush x:Key="SnowMutedBrush" Color="#9D92C2" />
+                    <!-- Acentos -->
+                    <SolidColorBrush x:Key="SnowAccentBrush" Color="#A78BFA" />
+                    <SolidColorBrush x:Key="SnowAccentDeepBrush" Color="#7C6BD6" />
+                    <SolidColorBrush x:Key="SnowSuccessBrush" Color="#26A67F" />
+                    <SolidColorBrush x:Key="SnowErrorBrush" Color="#E15468" />
+                    <SolidColorBrush x:Key="SnowTrackBrush" Color="#2A2145" />
+
+                    <!-- Controles sobre o fundo violeta -->
+                    <SolidColorBrush x:Key="TextControlBackground" Color="#1E1738" />
+                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#251D45" />
+                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1E1738" />
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#3A2E66" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#7C6BD6" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#A78BFA" />
+                    <SolidColorBrush x:Key="TextControlForeground" Color="#EDE9F8" />
+                    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#9D92C2" />
+                    <SolidColorBrush x:Key="ComboBoxBackground" Color="#1E1738" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#3A2E66" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#251D45" />
+                    <SolidColorBrush x:Key="ButtonBackground" Color="#241B45" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#2E2457" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#3A2E66" />
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#3A2E66" />
+                    <SolidColorBrush x:Key="ButtonForeground" Color="#EDE9F8" />
+                    <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#1E1738" />
+                    <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#2A2145" />
+                    <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#33265A" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="#0C0918" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundPointerOver" Color="#1E1738" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelected" Color="#17112B" />
+                    <SolidColorBrush x:Key="ProgressBarBackground" Color="#2A2145" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#A78BFA" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <!-- O app força o tema escuro; o dicionário claro existe só
+                         para o XAML não falhar caso o tema seja trocado. -->
+                    <Color x:Key="SystemAccentColor">#7C6BD6</Color>
+                    <SolidColorBrush x:Key="ApplicationPageBackgroundThemeBrush" Color="#F3F0FA" />
+                    <SolidColorBrush x:Key="SnowBackgroundBrush" Color="#F3F0FA" />
+                    <SolidColorBrush x:Key="SnowBackgroundSoftBrush" Color="#ECE7F7" />
+                    <SolidColorBrush x:Key="SnowCardBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SnowCardBorderBrush" Color="#D8CEF2" />
+                    <SolidColorBrush x:Key="SnowTextBrush" Color="#241A45" />
+                    <SolidColorBrush x:Key="SnowMutedBrush" Color="#6B5FA3" />
+                    <SolidColorBrush x:Key="SnowAccentBrush" Color="#7C6BD6" />
+                    <SolidColorBrush x:Key="SnowAccentDeepBrush" Color="#5B4BB0" />
+                    <SolidColorBrush x:Key="SnowSuccessBrush" Color="#1E8A68" />
+                    <SolidColorBrush x:Key="SnowErrorBrush" Color="#C93A50" />
+                    <SolidColorBrush x:Key="SnowTrackBrush" Color="#E3DCF5" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
