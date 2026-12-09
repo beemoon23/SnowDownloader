@@ -374,12 +374,12 @@ public sealed class ConversionEngine
                         }
                     }
 
-                    var speed = string.IsNullOrEmpty(speedText) || speedText.Equals("N/A", StringComparison.OrdinalIgnoreCase)
+                    var speedDisplay = string.IsNullOrEmpty(speedText) || speedText.Equals("N/A", StringComparison.OrdinalIgnoreCase)
                         ? "—"
                         : speedText;
                     job.Percent = percent;
                     job.PctValue = pctValue;
-                    job.Speed = speed;
+                    job.Speed = speedDisplay;
                     job.Eta = eta;
                     job.Status = "Convertendo";
                     JobChanged?.Invoke(job);
