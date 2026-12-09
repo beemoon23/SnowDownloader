@@ -21,8 +21,17 @@ public sealed partial class MainWindow : Window
         ((FrameworkElement)Content).DataContext = _viewModel;
         Title = _viewModel.WindowTitle;
 
-        ExtendsContentIntoTitleBar = true;
-        SetTitleBar(TitleBar);
+        try
+        {
+            ExtendsContentIntoTitleBar = true;
+            SetTitleBar(TitleBar);
+        }
+        catch (Exception ex)
+        {
+            // Barra de título personalizada é cosmética: sem ela o app
+            // abre com a barra padrão em vez de fechar silenciosamente.
+            CrashLogger.Write(ex, "SetTitleBar");
+        }
 
         try
         {
@@ -38,9 +47,20 @@ public sealed partial class MainWindow : Window
         _viewModel.Download.RequestSwitchToConvert += () => MainTabs.SelectedIndex = 1;
 
         var iconPath = Path.Combine(AppContext.BaseDirectory, "SnowDownloader.ico");
-        _tray = new TrayIconService(this, iconPath);
-        _tray.RestoreRequested += () => _tray?.Restore();
-        _tray.ExitRequested += Close;
+        try
+        {
+            // A bandeja subclassifica a janela com Win32 (SetWindowLongPtr).
+            // Se isso falhar, o app abre sem bandeja em vez de fechar
+            // silenciosamente com APPCRASH no arranque.
+            _tray = new TrayIconService(this, iconPath);
+            _tray.RestoreRequested += () => _tray?.Restore();
+            _tray.ExitRequested += Close;
+        }
+        catch (Exception ex)
+        {
+            CrashLogger.Write(ex, "TrayIconService");
+            _tray = null;
+        }
 
         // Minimizar para a bandeja (quando a opção está ligada).
         AppWindow.Changed += OnAppWindowChanged;
