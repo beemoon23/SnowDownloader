@@ -17,7 +17,8 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        DataContext = _viewModel;
+        // Window não tem DataContext no WinUI 3 — ele fica no conteúdo raiz.
+        ((FrameworkElement)Content).DataContext = _viewModel;
         Title = _viewModel.WindowTitle;
 
         ExtendsContentIntoTitleBar = true;

@@ -47,6 +47,13 @@ public sealed class AsyncRelayCommand : ICommand
     {
     }
 
+    // Atalho usado pelos ViewModels: (tarefa, OnError) — sem ele o compilador
+    // tentava encaixar o OnError no parâmetro canExecute (Func<bool>?) e falhava.
+    public AsyncRelayCommand(Func<Task> execute, Action<Exception>? onError)
+        : this(_ => execute(), null, onError)
+    {
+    }
+
     public AsyncRelayCommand(Func<object?, Task> execute, Func<object?, bool>? canExecute = null, Action<Exception>? onError = null)
     {
         _execute = execute;

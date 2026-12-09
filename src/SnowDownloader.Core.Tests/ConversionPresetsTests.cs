@@ -69,7 +69,7 @@ public sealed class ConversionPresetsTests
 
         Assert.Equal("-hide_banner", args[0]);
         Assert.Contains("-i", args);
-        Assert.Equal(@"C:\V\origem.mkv", args[args.IndexOf("-i") + 1]);
+        Assert.Equal(@"C:\V\origem.mkv", args[args.ToList().IndexOf("-i") + 1]);
         Assert.Equal(@"C:\V\origem.mp4", args[^1]);
         Assert.Contains("-progress", args);
         Assert.Contains("pipe:1", args);
