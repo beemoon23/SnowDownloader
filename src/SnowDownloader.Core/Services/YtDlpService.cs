@@ -176,7 +176,7 @@ public static class YtDlpService
     {
         var trimmed = value.Trim();
         var lower = trimmed.ToLowerInvariant();
-        return trimmed.Length == 0 || lower is "n/a" or "none" || lower.StartsWith("unknown", StringComparison.Ordinal)
+        return trimmed.Length == 0 || lower is "n/a" or "na" or "none" || lower.StartsWith("unknown", StringComparison.Ordinal)
             ? "—"
             : trimmed;
     }
