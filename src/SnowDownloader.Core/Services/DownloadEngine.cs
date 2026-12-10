@@ -213,9 +213,14 @@ public sealed class DownloadEngine
         while (true)
         {
             // Espera as ferramentas (yt-dlp/ffmpeg) estarem prontas
-            // (e também enquanto o yt-dlp está sendo atualizado).
+            // (e também enquanto o yt-dlp está sendo atualizado). Antes os
+            // jobs ficavam parados em "Na fila" sem dizer o porquê — agora
+            // a espera aparece na linha do job.
             if (!_tools.IsReady() || YtDlpBusy)
             {
+                SetWaitingJobsStatus(YtDlpBusy
+                    ? "Atualizando yt-dlp…"
+                    : "Baixando ferramentas (yt-dlp/ffmpeg)…");
                 await Task.Delay(500);
                 continue;
             }
@@ -270,6 +275,59 @@ public sealed class DownloadEngine
         }
     }
 
+    /// <summary>Mostra nos jobs em espera o motivo de ainda não começarem.</summary>
+    private void SetWaitingJobsStatus(string status)
+    {
+        List<JobItem> waiting;
+        lock (_lock)
+        {
+            waiting = _items.Where(j => j.State == JobState.Waiting && !j.Canceled).ToList();
+            foreach (var job in waiting)
+            {
+                job.Status = status;
+            }
+        }
+
+        foreach (var job in waiting)
+        {
+            JobChanged?.Invoke(job);
+        }
+    }
+
+    // ---- Log da saída do yt-dlp (para descobrir por que um download trava) ----
+
+    private static readonly object LogLock = new();
+    private static string? _ytDlpLogPath;
+
+    /// <summary>
+    /// Registra a saída do yt-dlp em %LOCALAPPDATA%\SnowDownloader\yt-dlp.log.
+    /// Se um download ficar parado em "Iniciando…", esse arquivo mostra se o
+    /// yt-dlp chegou a rodar e onde parou. O log nunca pode quebrar o download.
+    /// </summary>
+    private static void LogYtDlpLine(JobItem job, string line)
+    {
+        try
+        {
+            _ytDlpLogPath ??= Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "SnowDownloader", "yt-dlp.log");
+            lock (LogLock)
+            {
+                var info = new FileInfo(_ytDlpLogPath);
+                if (info.Exists && info.Length > 2 * 1024 * 1024)
+                {
+                    File.Delete(_ytDlpLogPath);
+                }
+
+                File.AppendAllText(_ytDlpLogPath, $"[{DateTime.Now:HH:mm:ss}] #{job.Id} {line}\n");
+            }
+        }
+        catch
+        {
+            // Ignora: log nunca pode quebrar o download.
+        }
+    }
+
     private async Task RunJobAsync(JobItem job)
     {
         try
@@ -292,6 +350,8 @@ public sealed class DownloadEngine
         {
             startInfo.ArgumentList.Add(arg);
         }
+
+        LogYtDlpLine(job, "CMD: " + _tools.YtDlp + " " + string.Join(" ", startInfo.ArgumentList));
 
         Process process;
         try
@@ -368,6 +428,8 @@ public sealed class DownloadEngine
         {
             return;
         }
+
+        LogYtDlpLine(job, line);
 
         var progress = YtDlpService.TryParseProgress(line);
         if (progress is not null)

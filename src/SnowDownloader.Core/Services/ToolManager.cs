@@ -23,35 +23,76 @@ public sealed class ToolManager
     }
 
     /// <summary>
-    /// Usa a pasta "tools" ao lado do .exe (modo portátil). Se não der para
-    /// escrever lá (ex.: Program Files), usa %LOCALAPPDATA%.
+    /// Escolhe onde ficam yt-dlp/ffmpeg. Antes era sempre a pasta "tools"
+    /// ao lado do .exe — então, a cada build novo extraído em outra pasta,
+    /// o app baixava o ffmpeg (~150 MB) de novo e o download ficava parado
+    /// em "Iniciando…" sem explicar. Agora reaproveita ferramentas completas
+    /// de onde elas já existirem e baixa num lugar fixo (%LOCALAPPDATA%),
+    /// que sobrevive a extrair um build novo em outra pasta.
     /// </summary>
     public static string PickToolsDir()
     {
         var exe = Environment.ProcessPath;
+        string? portable = null;
         if (!string.IsNullOrEmpty(exe))
         {
-            var dir = Path.Combine(Path.GetDirectoryName(exe)!, "tools");
-            try
+            portable = Path.Combine(Path.GetDirectoryName(exe)!, "tools");
+            // Modo portátil: as ferramentas já estão ao lado do .exe.
+            if (IsComplete(portable))
             {
-                Directory.CreateDirectory(dir);
-                var probe = Path.Combine(dir, ".write-test");
-                File.WriteAllText(probe, string.Empty);
-                File.Delete(probe);
-                return dir;
-            }
-            catch
-            {
-                // Cai para %LOCALAPPDATA%.
+                return portable;
             }
         }
 
         var localAppData = Environment.GetEnvironmentVariable("LOCALAPPDATA")
             ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var fallback = Path.Combine(localAppData, "SnowDownloader", "tools");
-        Directory.CreateDirectory(fallback);
-        return fallback;
+        var shared = Path.Combine(localAppData, "SnowDownloader", "tools");
+
+        // Já baixadas por outra pasta/build: reaproveita.
+        if (IsComplete(shared))
+        {
+            return shared;
+        }
+
+        // Baixar num lugar fixo. Se não der para escrever lá, cai para o
+        // modo portátil (ao lado do .exe).
+        try
+        {
+            Directory.CreateDirectory(shared);
+            var probe = Path.Combine(shared, ".write-test");
+            File.WriteAllText(probe, string.Empty);
+            File.Delete(probe);
+            return shared;
+        }
+        catch
+        {
+            // Cai para o modo portátil.
+        }
+
+        if (portable is not null)
+        {
+            try
+            {
+                Directory.CreateDirectory(portable);
+                var probe = Path.Combine(portable, ".write-test");
+                File.WriteAllText(probe, string.Empty);
+                File.Delete(probe);
+                return portable;
+            }
+            catch
+            {
+                // Último recurso abaixo.
+            }
+        }
+
+        Directory.CreateDirectory(shared);
+        return shared;
     }
+
+    private static bool IsComplete(string dir) =>
+        FileExists(Path.Combine(dir, "yt-dlp.exe")) &&
+        FileExists(Path.Combine(dir, "ffmpeg.exe")) &&
+        FileExists(Path.Combine(dir, "ffprobe.exe"));
 
     public bool IsReady() => FileExists(YtDlp) && FileExists(Ffmpeg) && FileExists(Ffprobe);
 
