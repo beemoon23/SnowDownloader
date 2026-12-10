@@ -44,12 +44,12 @@
                 BorderBrush="{ThemeResource SnowCardBorderBrush}" BorderThickness="1"
                 CornerRadius="8" Padding="12,10">
             <StackPanel Spacing="8">
-                <TextBlock Text="Cole o link (de qualquer site) e o download começa sozinho — ou arraste um .txt com vários links"
+                <TextBlock Text="Cole o link, escolha a qualidade nas opções e clique em Baixar — ou arraste um .txt com vários links"
                            TextWrapping="Wrap" />
                 <TextBox x:Name="UrlTextBox" AcceptsReturn="True" TextWrapping="Wrap"
                          MinHeight="56" MaxHeight="90" ScrollViewer.VerticalScrollBarVisibility="Auto"
                          Text="{Binding UrlText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                         PlaceholderText="https://…" TextChanged="OnUrlTextChanged" />
+                         PlaceholderText="https://…" />
                 <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
                     <Button Grid.Column="0" Content="📋  Colar e baixar" MinWidth="180" MinHeight="40"
                             Style="{StaticResource AccentButtonStyle}"

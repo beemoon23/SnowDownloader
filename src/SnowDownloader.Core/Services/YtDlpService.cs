@@ -57,6 +57,10 @@ public static class YtDlpService
             "--no-mtime",
             "--retries", "10",
             "--fragment-retries", "10",
+            // Baixa até 4 fragmentos em paralelo: vídeos do YouTube são
+            // entregues em pedaços (DASH) e, em sequência, o download fica
+            // muito lento mesmo com internet boa.
+            "--concurrent-fragments", "4",
             // Se uma live for interrompida, o arquivo continua tocável.
             "--hls-use-mpegts",
         };

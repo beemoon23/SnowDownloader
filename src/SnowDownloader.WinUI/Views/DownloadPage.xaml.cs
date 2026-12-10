@@ -12,8 +12,6 @@ namespace SnowDownloader.WinUI.Views;
 public sealed partial class DownloadPage : UserControl
 {
     private readonly DownloadViewModel _viewModel = App.ViewModel.Download;
-    private int _prevUrlLength;
-    private long _pasteGeneration;
 
     public DownloadPage()
     {
@@ -37,33 +35,6 @@ public sealed partial class DownloadPage : UserControl
     private void OnCancelClicked(object sender, RoutedEventArgs e) => _viewModel.CancelSelectedCommand.Execute(null);
     private void OnRetryClicked(object sender, RoutedEventArgs e) => _viewModel.RetrySelectedCommand.Execute(null);
     private void OnRemoveClicked(object sender, RoutedEventArgs e) => _viewModel.RemoveSelectedCommand.Execute(null);
-
-    // "Colou e foi": quando entra um bloco grande de texto de uma vez (colar),
-    // espera um instante e começa a baixar sozinho. Digitar à mão não dispara.
-    private void OnUrlTextChanged(object sender, TextChangedEventArgs e)
-    {
-        var text = UrlTextBox.Text;
-        var grew = text.Length - _prevUrlLength;
-        _prevUrlLength = text.Length;
-        if (grew < 8)
-        {
-            return;
-        }
-
-        var generation = ++_pasteGeneration;
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
-        timer.Tick += async (_, _) =>
-        {
-            timer.Stop();
-            if (generation != _pasteGeneration)
-            {
-                return; // chegou mais texto, esse disparo ficou velho
-            }
-
-            await _viewModel.AddUrlsAsync(App.CurrentWindow(), UrlTextBox.Text, silent: true);
-        };
-        timer.Start();
-    }
 
     private void OnDragOver(object sender, DragEventArgs e)
     {

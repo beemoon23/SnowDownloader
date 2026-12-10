@@ -391,6 +391,13 @@ public sealed class DownloadEngine
         {
             SetStatus(job, "Juntando áudio e vídeo…");
         }
+        else if (line.StartsWith("[youtube]", StringComparison.Ordinal) ||
+                 line.StartsWith("[info]", StringComparison.Ordinal))
+        {
+            // O yt-dlp ainda está buscando as informações do vídeo — fase
+            // que pode levar alguns segundos e antes ficava só "Iniciando…".
+            SetStatus(job, "Buscando informações do vídeo…");
+        }
         else if (line.StartsWith("[ExtractAudio]", StringComparison.Ordinal))
         {
             SetStatus(job, "Convertendo áudio…");
