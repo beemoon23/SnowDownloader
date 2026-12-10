@@ -1,0 +1,54 @@
+name: Build WinUI (C#)
+
+# Compila a versão WinUI 3 (C#/.NET 8) e roda os testes xUnit.
+# O workflow do Go (build.yml) continua existindo e publicando a versão atual.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - ".github/workflows/build-winui.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - ".github/workflows/build-winui.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Número da versão (build)
+        shell: pwsh
+        run: |
+          $sha = "${{ github.sha }}".Substring(0, 7)
+          "SHORT_SHA=$sha" >> $env:GITHUB_ENV
+
+      - name: Restaurar
+        run: dotnet restore src/SnowDownloader.sln
+
+      - name: Compilar
+        run: dotnet build src/SnowDownloader.sln -c Release --no-restore -p:InformationalVersion=$env:SHORT_SHA
+
+      - name: Testes
+        run: dotnet test src/SnowDownloader.Core.Tests/SnowDownloader.Core.Tests.csproj -c Release --no-build
+
+      - name: Publicar o .exe (para teste manual)
+        run: dotnet publish src/SnowDownloader.WinUI/SnowDownloader.WinUI.csproj -c Release -r win-x64 --no-restore -p:InformationalVersion=$env:SHORT_SHA -o publish-winui
+
+      - name: Guardar o .exe (aba Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: SnowDownloader-WinUI
+          path: publish-winui

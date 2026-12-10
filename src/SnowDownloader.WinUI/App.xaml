@@ -1,0 +1,154 @@
+<Application
+    x:Class="SnowDownloader.WinUI.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    RequestedTheme="Dark">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- ESSENCIAL: sem o XamlControlsResources os recursos de tema
+                     do WinUI (ControlCornerRadius, TabViewButtonBackground e
+                     todos os outros que os templates dos controles usam) não
+                     existem, e o app quebra ao abrir com XamlParseException
+                     "Cannot find a Resource with the Name/Key ...". Foi a
+                     causa raiz dos crashes: primeiro TabViewButtonBackground,
+                     depois ControlCornerRadius — definir um por um no nosso
+                     dicionário nunca acabaria. -->
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary.ThemeDictionaries>
+                <!--
+                    Tema SnowDownloader: noite violeta (Elune), igual à identidade
+                    do portfólio SoutoTech. O tema é aplicado à janela inteira —
+                    é exatamente o que o Walk não conseguia fazer.
+                -->
+                <ResourceDictionary x:Key="Dark">
+                    <Color x:Key="SystemAccentColor">#A78BFA</Color>
+                    <Color x:Key="SystemAccentColorLight1">#C4B5FD</Color>
+                    <Color x:Key="SystemAccentColorDark1">#7C6BD6</Color>
+
+                    <!-- Fundo da janela e das páginas -->
+                    <SolidColorBrush x:Key="ApplicationPageBackgroundThemeBrush" Color="#0C0918" />
+                    <SolidColorBrush x:Key="SnowBackgroundBrush" Color="#0C0918" />
+                    <SolidColorBrush x:Key="SnowBackgroundSoftBrush" Color="#120D24" />
+                    <!-- Cartões / painéis -->
+                    <SolidColorBrush x:Key="SnowCardBrush" Color="#17112B" />
+                    <SolidColorBrush x:Key="SnowCardBorderBrush" Color="#2E2450" />
+                    <!-- Textos -->
+                    <SolidColorBrush x:Key="SnowTextBrush" Color="#EDE9F8" />
+                    <SolidColorBrush x:Key="SnowMutedBrush" Color="#9D92C2" />
+                    <!-- Acentos -->
+                    <SolidColorBrush x:Key="SnowAccentBrush" Color="#A78BFA" />
+                    <SolidColorBrush x:Key="SnowAccentDeepBrush" Color="#7C6BD6" />
+                    <SolidColorBrush x:Key="SnowSuccessBrush" Color="#26A67F" />
+                    <SolidColorBrush x:Key="SnowErrorBrush" Color="#E15468" />
+                    <SolidColorBrush x:Key="SnowTrackBrush" Color="#2A2145" />
+
+                    <!-- Controles sobre o fundo violeta -->
+                    <SolidColorBrush x:Key="TextControlBackground" Color="#1E1738" />
+                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#251D45" />
+                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1E1738" />
+                    <SolidColorBrush x:Key="TextControlBorderBrush" Color="#3A2E66" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#7C6BD6" />
+                    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#A78BFA" />
+                    <SolidColorBrush x:Key="TextControlForeground" Color="#EDE9F8" />
+                    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#9D92C2" />
+                    <SolidColorBrush x:Key="ComboBoxBackground" Color="#1E1738" />
+                    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#3A2E66" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#251D45" />
+                    <SolidColorBrush x:Key="ButtonBackground" Color="#241B45" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#2E2457" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#3A2E66" />
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#3A2E66" />
+                    <SolidColorBrush x:Key="ButtonForeground" Color="#EDE9F8" />
+                    <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#1E1738" />
+                    <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#2A2145" />
+                    <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#33265A" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="#0C0918" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundPointerOver" Color="#1E1738" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundPressed" Color="#251D45" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelected" Color="#17112B" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelectedPointerOver" Color="#33265A" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelectedPressed" Color="#241B45" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundDisabled" Color="Transparent" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderForeground" Color="#9D92C2" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderForegroundPointerOver" Color="#EDE9F8" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderForegroundPressed" Color="#EDE9F8" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderForegroundSelected" Color="#EDE9F8" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderForegroundSelectedPointerOver" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderForegroundSelectedPressed" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderForegroundDisabled" Color="#6B5FA3" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderCloseButtonBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderCloseButtonBackgroundPointerOver" Color="#2A2145" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderCloseButtonBackgroundPressed" Color="#3A2E66" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderCloseButtonForeground" Color="#9D92C2" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderCloseButtonForegroundPointerOver" Color="#EDE9F8" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderCloseButtonForegroundPressed" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderFocusVisualPrimaryBrush" Color="#A78BFA" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderFocusVisualSecondaryBrush" Color="#0C0918" />
+                    <!-- Botões do TabView (fechar aba / adicionar): o template
+                         padrão do WinUI procura esses recursos e o app quebra
+                         com "Cannot find a Resource with the Name/Key
+                         TabViewButtonBackground" quando eles não existem. -->
+                    <SolidColorBrush x:Key="TabViewButtonBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="TabViewButtonBackgroundPointerOver" Color="#1E1738" />
+                    <SolidColorBrush x:Key="TabViewButtonBackgroundPressed" Color="#2A2145" />
+                    <SolidColorBrush x:Key="TabViewButtonForeground" Color="#EDE9F8" />
+                    <SolidColorBrush x:Key="TabViewButtonForegroundPointerOver" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TabViewButtonForegroundPressed" Color="#C4B5FD" />
+                    <SolidColorBrush x:Key="TabViewButtonBorderBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="ProgressBarBackground" Color="#2A2145" />
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#A78BFA" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <!-- O app força o tema escuro; o dicionário claro existe só
+                         para o XAML não falhar caso o tema seja trocado. -->
+                    <Color x:Key="SystemAccentColor">#7C6BD6</Color>
+                    <SolidColorBrush x:Key="ApplicationPageBackgroundThemeBrush" Color="#F3F0FA" />
+                    <SolidColorBrush x:Key="SnowBackgroundBrush" Color="#F3F0FA" />
+                    <SolidColorBrush x:Key="SnowBackgroundSoftBrush" Color="#ECE7F7" />
+                    <SolidColorBrush x:Key="SnowCardBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="SnowCardBorderBrush" Color="#D8CEF2" />
+                    <SolidColorBrush x:Key="SnowTextBrush" Color="#241A45" />
+                    <SolidColorBrush x:Key="SnowMutedBrush" Color="#6B5FA3" />
+                    <SolidColorBrush x:Key="SnowAccentBrush" Color="#7C6BD6" />
+                    <SolidColorBrush x:Key="SnowAccentDeepBrush" Color="#5B4BB0" />
+                    <SolidColorBrush x:Key="SnowSuccessBrush" Color="#1E8A68" />
+                    <SolidColorBrush x:Key="SnowErrorBrush" Color="#C93A50" />
+                    <SolidColorBrush x:Key="SnowTrackBrush" Color="#E3DCF5" />
+                    <!-- Recursos do TabView (ver dicionário escuro): o template
+                         padrão do WinUI exige que existam nos dois temas. -->
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackground" Color="#F3F0FA" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundPointerOver" Color="#ECE7F7" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundPressed" Color="#E3DCF5" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelected" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelectedPointerOver" Color="#F3F0FA" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelectedPressed" Color="#ECE7F7" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderBackgroundDisabled" Color="Transparent" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderForeground" Color="#6B5FA3" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderForegroundPointerOver" Color="#241A45" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderForegroundPressed" Color="#241A45" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderForegroundSelected" Color="#241A45" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderForegroundSelectedPointerOver" Color="#241A45" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderForegroundSelectedPressed" Color="#241A45" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderForegroundDisabled" Color="#9D92C2" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderCloseButtonBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderCloseButtonBackgroundPointerOver" Color="#E3DCF5" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderCloseButtonBackgroundPressed" Color="#D8CEF2" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderCloseButtonForeground" Color="#6B5FA3" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderCloseButtonForegroundPointerOver" Color="#241A45" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderCloseButtonForegroundPressed" Color="#241A45" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderFocusVisualPrimaryBrush" Color="#7C6BD6" />
+                    <SolidColorBrush x:Key="TabViewItemHeaderFocusVisualSecondaryBrush" Color="#F3F0FA" />
+                    <SolidColorBrush x:Key="TabViewButtonBackground" Color="Transparent" />
+                    <SolidColorBrush x:Key="TabViewButtonBackgroundPointerOver" Color="#ECE7F7" />
+                    <SolidColorBrush x:Key="TabViewButtonBackgroundPressed" Color="#E3DCF5" />
+                    <SolidColorBrush x:Key="TabViewButtonForeground" Color="#241A45" />
+                    <SolidColorBrush x:Key="TabViewButtonForegroundPointerOver" Color="#241A45" />
+                    <SolidColorBrush x:Key="TabViewButtonForegroundPressed" Color="#7C6BD6" />
+                    <SolidColorBrush x:Key="TabViewButtonBorderBrush" Color="Transparent" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
