@@ -5,6 +5,17 @@
     RequestedTheme="Dark">
     <Application.Resources>
         <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- ESSENCIAL: sem o XamlControlsResources os recursos de tema
+                     do WinUI (ControlCornerRadius, TabViewButtonBackground e
+                     todos os outros que os templates dos controles usam) não
+                     existem, e o app quebra ao abrir com XamlParseException
+                     "Cannot find a Resource with the Name/Key ...". Foi a
+                     causa raiz dos crashes: primeiro TabViewButtonBackground,
+                     depois ControlCornerRadius — definir um por um no nosso
+                     dicionário nunca acabaria. -->
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
             <ResourceDictionary.ThemeDictionaries>
                 <!--
                     Tema SnowDownloader: noite violeta (Elune), igual à identidade
