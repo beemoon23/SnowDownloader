@@ -1,0 +1,8 @@
+# Binários compilados (o CI gera o .exe; não versionar)
+*.exe
+snowpage-linux
+SnowDownloader
+
+# Ferramentas baixadas em tempo de execução e logs
+tools/
+*.log

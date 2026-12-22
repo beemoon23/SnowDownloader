@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SnowDownloader — página pessoal</title>
+<style>
+  :root{
+    --bg:#12081f; --card:rgba(88,52,160,.18); --card-border:rgba(178,132,255,.35);
+    --text:#f2ecff; --muted:#b9a8d9; --accent:#38c8f5; --accent2:#8b5cf6;
+    --ok:#34d399; --err:#f87171;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(139,92,246,.45), transparent 60%),
+      radial-gradient(700px 420px at -10% 110%, rgba(56,200,245,.28), transparent 60%),
+      linear-gradient(160deg,#1b0b33 0%, var(--bg) 55%, #0a0518 100%);
+    padding:28px 18px 40px;
+  }
+  .wrap{max-width:980px;margin:0 auto}
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  h1{margin:0;font-size:30px;letter-spacing:.06em;font-weight:800}
+  h1 .flake{color:var(--accent)}
+  .subtitle{color:var(--muted);font-size:14px}
+  .moon{margin-left:auto;color:var(--muted);font-size:13px;letter-spacing:.18em}
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03)), var(--card);
+    border:1px solid var(--card-border); border-radius:20px;
+    padding:18px; margin-bottom:16px;
+    box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.18);
+    backdrop-filter:blur(10px);
+  }
+  label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px 2px}
+  input[type=text], textarea, select{
+    width:100%; color:var(--text); background:rgba(10,5,24,.55);
+    border:1px solid var(--card-border); border-radius:14px;
+    padding:11px 14px; font-size:15px; outline:none;
+  }
+  textarea{resize:vertical;min-height:58px}
+  input:focus, textarea:focus, select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,200,245,.25)}
+  .row{display:grid;gap:14px}
+  .row.dest{grid-template-columns:1fr auto;align-items:end}
+  .row.opts{grid-template-columns:2fr 1fr 1fr;margin-top:14px}
+  .row.actions{grid-template-columns:auto 1fr auto;margin-top:16px;align-items:center}
+  button{
+    border:0;cursor:pointer;color:#06121f;font-weight:700;font-size:15px;
+    padding:12px 22px;border-radius:999px;
+    background:linear-gradient(180deg,#a5ecff,var(--accent) 55%,#1d9fd6);
+    box-shadow:0 8px 20px rgba(56,200,245,.35), inset 0 1px 0 rgba(255,255,255,.8);
+  }
+  button:hover{filter:brightness(1.07)}
+  button:active{transform:translateY(1px)}
+  button.ghost{
+    background:rgba(255,255,255,.08);color:var(--text);
+    border:1px solid var(--card-border);box-shadow:none;font-weight:600;
+    padding:9px 16px;font-size:13px;
+  }
+  .hint{color:var(--muted);font-size:14px;margin:0 0 10px 2px}
+  #toolsBanner{display:none}
+  #toolsBanner.show{display:block}
+  .bar{height:10px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--accent2),var(--accent));
+    transition:width .4s ease}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{color:var(--muted);font-weight:600;text-align:left;padding:8px 8px;border-bottom:1px solid var(--card-border)}
+  td{padding:10px 8px;border-bottom:1px solid rgba(178,132,255,.14);vertical-align:middle}
+  .title{max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .title small{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+  .status-done{color:var(--ok)} .status-error{color:var(--err)}
+  .empty{color:var(--muted);text-align:center;padding:22px 0}
+  footer{display:flex;justify-content:space-between;gap:14px;color:var(--muted);font-size:13px;padding:0 4px}
+  @media (max-width:760px){
+    .row.opts{grid-template-columns:1fr}
+    .row.dest{grid-template-columns:1fr}
+    .title{max-width:180px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="flake">❄</span> SNOWDOWNLOADER</h1>
+    <span class="subtitle">página pessoal • downloads em 4K</span>
+    <span class="moon">SNOW • READY WHEN YOU ARE</span>
+  </header>
+
+  <div class="card" id="toolsBanner">
+    <p class="hint" id="toolsText">Preparando ferramentas…</p>
+    <div class="bar"><i id="toolsBar"></i></div>
+  </div>
+
+  <div class="card">
+    <div class="row dest">
+      <div>
+        <label for="outDir">Pasta de destino</label>
+        <input type="text" id="outDir" placeholder="C:\Users\você\Videos">
+      </div>
+      <button class="ghost" id="openFolderBtn" type="button">Abrir pasta</button>
+    </div>
+
+    <p class="hint" style="margin-top:16px">Cole o link, escolha a qualidade e clique em Baixar — ou cole vários links, um por linha.</p>
+    <textarea id="urlText" placeholder="https://…"></textarea>
+
+    <div class="row opts">
+      <div>
+        <label for="quality">Qualidade</label>
+        <select id="quality"></select>
+      </div>
+      <div>
+        <label for="cookies">Cookies do navegador</label>
+        <select id="cookies"></select>
+      </div>
+      <div>
+        <label for="concurrency">Simultâneos</label>
+        <select id="concurrency">
+          <option value="1">1</option><option value="2">2</option>
+          <option value="3">3</option><option value="4">4</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row actions">
+      <button id="pasteBtn" type="button">📋&nbsp; Colar e baixar</button>
+      <span></span>
+      <button id="downloadBtn" type="button">▶&nbsp; Baixar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <strong>Fila</strong>
+      <button class="ghost" id="clearBtn" type="button">Limpar concluídos</button>
+    </div>
+    <div id="queue"></div>
+  </div>
+
+  <footer>
+    <span id="statusText">…</span>
+    <span id="historyText"></span>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let firstLoad = true;
+
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function refresh(){
+  try{
+    const state = await (await fetch("/api/state")).json();
+
+    const banner = $("toolsBanner");
+    if(!state.tools.ready){
+      banner.classList.add("show");
+      $("toolsText").textContent = state.tools.error || state.tools.phase || "Preparando ferramentas…";
+      $("toolsBar").style.width = (state.tools.percent || 0) + "%";
+    }else{
+      banner.classList.remove("show");
+    }
+
+    if(firstLoad){
+      $("quality").innerHTML = state.qualities.map((q,i)=>`<option value="${i}">${esc(q)}</option>`).join("");
+      $("cookies").innerHTML = state.cookies.map((c,i)=>`<option value="${i}">${esc(c)}</option>`).join("");
+      $("outDir").value = state.settings.outDir || "";
+      $("quality").value = state.settings.quality;
+      $("cookies").value = state.settings.cookies;
+      $("concurrency").value = state.settings.concurrency;
+      firstLoad = false;
+    }
+
+    $("statusText").textContent = state.status || "";
+    $("historyText").textContent = state.history ? state.history + " vídeo(s) no histórico" : "";
+
+    const q = $("queue");
+    if(!state.jobs.length){
+      q.innerHTML = '<div class="empty">Nenhum download ainda. Cola um link aí em cima 💜</div>';
+      return;
+    }
+    q.innerHTML = "<table><thead><tr><th>Título / link</th><th>Status</th><th style='width:180px'>Progresso</th><th>Velocidade</th><th>Restante</th><th></th></tr></thead><tbody>" +
+      state.jobs.map(job => {
+        const pct = job.pctValue >= 0 ? job.pctValue : 0;
+        const actions = [];
+        if(job.state === "waiting" || job.state === "running")
+          actions.push(`<button class="ghost" onclick="jobAction(${job.id},'cancel')">Cancelar</button>`);
+        if(job.state === "error" || job.state === "canceled")
+          actions.push(`<button class="ghost" onclick="jobAction(${job.id},'retry')">Tentar de novo</button>`);
+        if(job.state === "done")
+          actions.push(`<button class="ghost" onclick="jobAction(${job.id},'open-folder')">Abrir pasta</button>`);
+        return `<tr>
+          <td class="title">${esc(job.title || job.url)}<small>${esc(job.title ? job.url : "")}</small></td>
+          <td class="status-${esc(job.state)}">${esc(job.status)}</td>
+          <td><div class="bar"><i style="width:${pct}%"></i></div><small>${esc(job.percent || "")}</small></td>
+          <td>${esc(job.speed || "")}</td>
+          <td>${esc(job.eta || "")}</td>
+          <td>${actions.join(" ")}</td>
+        </tr>`;
+      }).join("") + "</tbody></table>";
+  }catch(e){ /* servidor reiniciando; tenta no próximo ciclo */ }
+}
+
+async function submitDownload(){
+  const text = $("urlText").value.trim();
+  if(!text){ $("statusText").textContent = "Cole pelo menos um link primeiro."; return; }
+  const resp = await fetch("/api/download", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      text,
+      outDir: $("outDir").value,
+      quality: Number($("quality").value),
+      cookies: Number($("cookies").value),
+      concurrency: Number($("concurrency").value)
+    })
+  });
+  const data = await resp.json();
+  if(data.ok){ $("urlText").value = ""; }
+  else{ $("statusText").textContent = data.message || "Não consegui enfileirar."; }
+  refresh();
+}
+
+async function jobAction(id, action){
+  await fetch(`/api/job/${id}/${action}`, {method:"POST"});
+  refresh();
+}
+
+$("downloadBtn").addEventListener("click", submitDownload);
+$("pasteBtn").addEventListener("click", async () => {
+  try{
+    const text = (await navigator.clipboard.readText()).trim();
+    if(!text){ $("statusText").textContent = "Nada copiado ainda. Copie um link primeiro."; return; }
+    const current = $("urlText").value.trim();
+    $("urlText").value = current ? current + "\n" + text : text;
+    submitDownload();
+  }catch(e){
+    $("statusText").textContent = "O navegador não deixou ler o que está copiado — cole com Ctrl+V e clique em Baixar.";
+  }
+});
+$("clearBtn").addEventListener("click", async () => {
+  await fetch("/api/clear-done", {method:"POST"});
+  refresh();
+});
+$("openFolderBtn").addEventListener("click", async () => {
+  // Reusa a ação de abrir pasta do primeiro job, ou só avisa.
+  $("statusText").textContent = "A pasta de destino abre pelo botão na linha do download concluído.";
+});
+$("urlText").addEventListener("keydown", e => {
+  if(e.key === "Enter" && (e.ctrlKey || e.metaKey)) submitDownload();
+});
+
+refresh();
+setInterval(refresh, 800);
+</script>
+</body>
+</html>
